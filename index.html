@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美髮 CRM 系統</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 沉穩、俐落的櫃台工具，像一家好沙龍的帳本
+   IDEA: 沙龍櫃台的消費單與會員卡——黑色櫃台、粉霧色單據、桃紅印章
+   PICTURE: 工作中的系統本身：側邊選單＋今日單據與數字
+   COLOUR and TYPE: 黑色櫃台側欄、白底、粉霧色區塊、桃紅重點；Noto Sans TC
+   LAYOUT: 左側選單（手機改為上方橫向捲動）、右側工作區；表格在手機堆疊 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131011);--ink:light-dark(#1c1a1b,#f3eeef);--mut:light-dark(#6b6466,#a69ea0);
+--line:light-dark(#ebe4e5,#2d2729);--soft:light-dark(#faf6f6,#1b1718);--blush:light-dark(#f9e4dd,#3a2828);
+--acc:light-dark(#c2185b,#f06292);--accInk:light-dark(#ffffff,#1a0b11);--req:light-dark(#fff7d9,#352f1c);
+--ok:light-dark(#1b7a4b,#5fd39a);--bad:light-dark(#b3261e,#ff8a80);--side:#161314;--sideInk:#efe8e9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:var(--sideInk);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{font-weight:900;font-size:20px;padding:4px 10px 18px;letter-spacing:.02em}
+.brand small{display:block;font-weight:400;font-size:13px;color:#b9aeb0}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none;min-height:44px}
+.nav a:hover{background:#2a2325}.nav a.on{background:#f9e4dd;color:#1c1a1b;font-weight:700}
+.nav svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+.mode{margin-top:auto;font-size:13px;color:#b9aeb0;padding:10px}
+.mode b{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5fd39a;margin-right:6px}
+.mode.demo b{background:#f0b44c}
+main{padding:clamp(18px,3vw,40px) max(3vw,16px);max-width:1280px;width:100%}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.05;margin:0;font-weight:900;text-wrap:balance}
+.sub{color:var(--mut);margin:6px 0 0;font-size:15px}
+h2{font-size:18px;margin:0 0 10px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 16px;min-height:44px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--mut)}.btn.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:700}
+.btn.sm{min-height:34px;padding:4px 10px;font-size:14px}.btn.warn{color:var(--bad);border-color:currentColor}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.nav a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--blush);border-radius:14px;padding:16px 18px}
+.kpi span{font-size:14px;color:var(--mut)}.kpi b{display:block;font-size:clamp(24px,2.6vw,32px);font-weight:900;white-space:nowrap}
+.kpi.dark{background:var(--side);color:var(--sideInk)}.kpi.dark span{color:#b9aeb0}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--bg)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools input,.tools select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:16px}
+.tools .grow{flex:1 1 220px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-weight:500;color:var(--mut);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}td:first-child{white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+.num{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.tag.acc{background:var(--acc);color:var(--accInk);border-color:var(--acc)}.tag.bad{color:var(--bad);border-color:currentColor}
+.mut{color:var(--mut)}.empty{padding:28px;text-align:center;color:var(--mut)}
+.bars .row{display:grid;grid-template-columns:6em minmax(0,1fr) 7em;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.bars .bar{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}.bars .bar i{display:block;height:100%;background:var(--acc);border-radius:7px}
+.cols{display:flex;align-items:flex-end;gap:3px;height:160px;padding-top:10px}
+.cols div{flex:1;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
+.cols div:hover{opacity:1}
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:50;overflow:auto}
+.modal{background:var(--bg);border-radius:16px;width:min(760px,100%);padding:22px;box-shadow:0 20px 60px rgb(0 0 0/.3)}
+.modal h3{font-size:22px;margin:0 0 4px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin:16px 0}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+.form label.full{grid-column:1/-1}
+.form input,.form select,.form textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:16px}
+.form .r input,.form .r select{background:var(--req)}
+.form .r>span::after{content:" *";color:var(--acc)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.err{color:var(--bad);font-size:14px;min-height:1.4em}
+.lines{width:100%}.lines td{padding:6px 4px}.lines select,.lines input{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);font-size:16px}
+.total{display:flex;justify-content:space-between;align-items:baseline;background:var(--blush);border-radius:12px;padding:12px 16px;margin-top:12px}
+.total b{font-size:28px;font-weight:900}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--side);color:var(--sideInk);padding:12px 18px;border-radius:12px;z-index:80;max-width:92vw;font-size:15px}
+.note{background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mut)}
+pre.slip{background:var(--soft);border-radius:12px;padding:14px;white-space:pre-wrap;font:14px/1.6 "Noto Sans TC",monospace}
+.scroll{overflow-x:auto}
+.rbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;flex:1 1 100%}.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 14px;min-height:40px;cursor:pointer;font-size:15px;white-space:nowrap}.chip:hover{border-color:var(--mut)}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.custom{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:2px 4px 2px 12px;border:1px solid var(--line);border-radius:12px;color:var(--mut);font-size:14px}.custom.on{border-color:var(--ink);color:var(--ink)}.custom input{min-height:40px;border:0!important;background:transparent!important;padding:4px!important}
+.io{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.io .btn{width:100%;text-align:start;white-space:normal}.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mut);cursor:pointer}.drop.hot{border-color:var(--acc);color:var(--ink)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:4px 0 18px;overflow-x:auto}.tab{border:0;background:none;padding:10px 16px;min-height:44px;cursor:pointer;font-size:16px;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap;flex:none}.tab.on{color:var(--ink);font-weight:700;border-color:var(--acc)}
+.kpi small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.kpi.dark small{color:#b9aeb0}.up{color:var(--ok);font-style:normal;font-weight:700}.dn{color:var(--bad);font-style:normal;font-weight:700}.kpi.dark .up{color:#5fd39a}.kpi.dark .dn{color:#ff8a80}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}.ch{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}.cap{font-size:13px;margin:-4px 0 12px}
+.hb{display:grid;gap:4px}.hr{display:grid;grid-template-columns:minmax(4.5em,auto) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 6px;border-radius:8px;cursor:default}.hr:hover,.hr:focus-visible{background:var(--soft)}
+.hl{font-size:14px;white-space:nowrap}.ht{height:18px;background:var(--soft);border-radius:0 4px 4px 0}.ht i{display:block;height:100%;background:var(--acc);border-radius:0 4px 4px 0}.hv{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;font-size:15px}.hv small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.heat td,.heat th{padding:8px 10px}.heat td.num{font-size:14px;border:2px solid var(--bg)}
+.fig{position:relative;height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#tip{position:fixed;z-index:90;pointer-events:none;background:var(--side);color:var(--sideInk);padding:8px 12px;border-radius:10px;font-size:14px;line-height:1.5;white-space:pre-line;max-width:280px;box-shadow:0 8px 24px rgb(0 0 0/.25);display:none}
+#tip::first-line{font-weight:700}
+.nav .out{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#b9aeb0;background:none;border:0;min-height:44px;cursor:pointer;width:100%;font-size:16px;margin-top:8px}.nav .out:hover{background:#2a2325;color:#fff}.nav svg{stroke-linecap:round;stroke-linejoin:round}
+body.locked .side{display:none}body.locked .app{grid-template-columns:minmax(0,1fr)}body.locked main{max-width:none;min-height:100vh;display:grid;place-items:center;background:var(--side)}
+.login{width:min(380px,100%);background:var(--bg);border-radius:18px;padding:28px}.brand2{font-weight:900;font-size:26px}.brand2 small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+@media(max-width:860px){.nav .out{width:auto;margin:0;white-space:nowrap;flex:none}}
+.bk-nav{align-items:center}.seg2{display:flex}.seg2 .btn{border-radius:0;min-width:52px}.seg2 .btn:first-child{border-radius:10px 0 0 10px}.seg2 .btn:last-child{border-radius:0 10px 10px 0;margin-left:-1px}
+.chk{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--mut);min-height:44px;cursor:pointer}.chk input{width:18px;height:18px}
+.form .full{grid-column:1/-1}.svc-pick .chip{white-space:nowrap;gap:2px}.svc-pick .chip small{display:inline}
+.lbl{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}.svc-pick .chip small{color:var(--mut);margin-left:6px;font-size:12px}.svc-pick .chip.on small,#cfOff .chip.on{color:inherit}.chips label.chip{display:inline-flex;align-items:center}
+.sc-card{padding:0;overflow:hidden}.sc-card>.cap{padding:0 16px 14px}
+.sc-wrap{overflow:auto;max-height:72vh;border-bottom:1px solid var(--line)}
+.sc{display:grid;min-width:max-content;width:100%}
+.sc-h{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 8px;font-weight:700;text-align:center;font-size:15px}.sc-h small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.sc-corner{left:0;z-index:4}
+.sc-times{position:sticky;left:0;z-index:2;background:var(--bg);border-right:1px solid var(--line)}.sc-times span{position:absolute;right:6px;transform:translateY(-50%);font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}.sc-times span:first-child{transform:none}.sc-times .half{opacity:.55;font-size:11px}
+.sc-col{position:relative;border-right:1px solid var(--line);cursor:copy;background-image:repeating-linear-gradient(to bottom,color-mix(in srgb,var(--line) 70%,transparent) 0 1px,transparent 1px var(--hour)),repeating-linear-gradient(to bottom,color-mix(in srgb,var(--line) 35%,transparent) 0 1px,transparent 1px var(--slot))}
+.sc-col:hover{background-color:color-mix(in srgb,var(--soft) 60%,transparent)}
+.sc-now{position:absolute;left:0;right:0;height:2px;background:var(--bad);z-index:2;pointer-events:none}.sc-now::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.ap{position:absolute;z-index:1;text-align:start;border:0;border-left:4px solid var(--acc);border-radius:8px;padding:4px 7px;font-size:13px;line-height:1.3;overflow:hidden;cursor:pointer;background:color-mix(in srgb,var(--acc) 15%,var(--bg));color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.08)}
+.ap:hover,.ap:focus-visible{z-index:2;box-shadow:0 4px 14px rgb(0 0 0/.18);outline:2px solid var(--acc);outline-offset:0}
+.ap b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}.ap small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap.done,.wk-i.done{background:color-mix(in srgb,var(--ok) 15%,var(--bg));border-left-color:var(--ok)}
+.ap.miss,.wk-i.miss{background:var(--soft);border-left-color:var(--mut);color:var(--mut)}.ap.miss b,.wk-i.miss b{text-decoration:line-through}
+.ap.cancel{background:transparent;border:1px dashed var(--mut);border-left:4px solid var(--mut);color:var(--mut)}
+.tag.st-on{background:color-mix(in srgb,var(--acc) 15%,var(--bg));border-color:var(--acc)}.tag.st-done{color:var(--ok);border-color:currentColor}.tag.st-miss{color:var(--mut)}.tag.st-cancel{color:var(--mut);text-decoration:line-through}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:8px}
+.wk-d{border:1px solid var(--line);border-radius:12px;padding:6px;min-height:200px;display:flex;flex-direction:column;gap:4px;background:var(--bg)}.wk-d.now{border-color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}.wk-d.off{background:var(--soft)}
+.wk-h{display:flex;justify-content:space-between;align-items:baseline;border:0;background:none;padding:6px 4px 8px;cursor:pointer;min-height:40px;border-bottom:1px solid var(--line);margin-bottom:2px}.wk-h span{font-size:13px;color:var(--mut);white-space:nowrap}.wk-h b{white-space:nowrap}a.btn{color:inherit;display:inline-flex;align-items:center}.wk-h:hover b{color:var(--acc)}
+.wk-i{display:block;text-align:start;border:0;border-left:3px solid var(--acc);border-radius:6px;padding:5px 7px;font-size:13px;background:color-mix(in srgb,var(--acc) 12%,var(--bg));cursor:pointer;line-height:1.35}.wk-i small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wk-e{font-size:13px;padding:4px}
+.rm{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0}.rm p{margin:4px 0 0;font-size:14px}
+.mcal{padding:12px}.mc-h,.mc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.mc-h span{text-align:center;font-size:13px;color:var(--mut);padding:4px 0}
+.mc{display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:start;min-height:112px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 7px;cursor:pointer;font-size:12px}
+.mc:hover,.mc:focus-visible{border-color:var(--acc)}.mc.out{opacity:.4}.mc.off{background:var(--soft)}.mc.now{border-color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+.mc-d{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700}.mc-d small{font-weight:400;color:var(--mut);font-size:12px}.mc-d b{margin-left:auto;background:var(--acc);color:var(--accInk);border-radius:99px;font-size:12px;padding:1px 8px;min-width:24px;text-align:center}
+.mc-bar{height:5px;border-radius:3px;background:var(--soft);overflow:hidden}.mc-bar i{display:block;height:100%;background:var(--acc);opacity:.75}
+.mc-ls{display:flex;flex-direction:column;gap:1px;line-height:1.35}.mc-ls span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc-ls .miss{color:var(--mut);text-decoration:line-through}.mc-ls .done{color:var(--ok)}
+@media(max-width:700px){.mc{min-height:64px;padding:4px}.mc-ls{display:none}.mc-d{flex-direction:column;align-items:flex-start;gap:2px;font-size:14px}.mc-d b{margin-left:0}.mc-h span{font-size:11px}.mc-h,.mc-g{gap:3px}}
+.rt{font-style:normal;font-weight:400;font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:0 6px;margin-left:4px;vertical-align:middle}
+.sc-h.sc-asst{background:color-mix(in srgb,var(--soft) 70%,var(--bg))}.sc-col.sc-asst{background-color:color-mix(in srgb,var(--soft) 45%,transparent)}
+.ap.assist{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--acc) 9%,var(--bg)) 0 6px,var(--bg) 6px 12px);border-left-style:dashed}
+.ap.assist.done{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ok) 10%,var(--bg)) 0 6px,var(--bg) 6px 12px)}
+.pick-st{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 12px;margin:12px 0}
+.loading{display:grid;place-items:center;min-height:60vh;color:var(--mut)}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:sticky;height:auto;flex-direction:row;align-items:center;padding:8px 10px;z-index:20;overflow-x:auto}
+.brand{padding:4px 8px;font-size:16px;white-space:nowrap}.brand small,.mode{display:none}.nav{display:flex;gap:2px;flex:none}.nav a{white-space:nowrap;padding:8px 10px;flex:none}.brand{flex:none}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}.kpi{padding:12px 14px}.kpi b{font-size:22px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.modal{animation:up .18s ease-out}@keyframes up{from{transform:translateY(12px);opacity:0}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+<div class="brand">美髮 CRM<small id="shopName">沙龍管理系統</small></div>
+<nav class="nav" id="nav"></nav>
+<div class="mode" id="mode"><b></b>連線中…</div>
+</aside>
+<main id="main"><div class="loading">資料載入中…</div></main>
+</div>
+<div id="layer"></div>
+<script>
+{
+const COLS=['customers','staff','services','products','tickets','appointments'];
+const S={customers:[],staff:[],services:[],products:[],tickets:[],appointments:[],config:{shop:'我的沙龍'}};
+let db=null,mode='loading',ready=false,authed=false,cfgReady=false,fails=0,lockUntil=0,idleT=0;
+const DEF_USER='admin',DEF_PW='1234';
+async function pwHash(u,p){const txt='salon-crm|'+String(u).trim().toLowerCase()+'|'+p;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of txt)h=((h<<5)+h+c.charCodeAt(0))>>>0;return'f'+h.toString(16)}}
+async function curHash(){return S.config.pwHash||await pwHash(DEF_USER,DEF_PW)}
+const curUser=()=>S.config.user||DEF_USER;
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+function logout(msg){authed=false;ss.set('salon_auth',null);close();render();if(msg)toast(msg)}
+function bump(){clearTimeout(idleT);if(authed)idleT=setTimeout(()=>logout('閒置超過 60 分鐘，已自動登出'),36e5)}
+['pointerdown','keydown'].forEach(e=>addEventListener(e,bump,{passive:true}));
+const CAT={1:'洗髮',2:'剪髮',3:'燙髮',5:'造型',6:'護髮',7:'染髮',9:'美容'};
+const ICON={booking:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/>',dashboard:'<path d="M3 12l9-8 9 8M5 10v10h14V10"/>',tickets:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',customers:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',cards:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',staff:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-3 3-5 6-5s5.5 2 6 5M15 15c3 0 5 1.5 6 4"/>',services:'<path d="M6 4l12 16M18 4L6 20"/><circle cx="6" cy="4" r="2"/><circle cx="18" cy="4" r="2"/>',products:'<path d="M9 3h6v4l2 3v11H7V10l2-3z"/>',reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',setup:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
+const PAGES=[['dashboard','今日概況'],['booking','預約行程'],['tickets','美髮單'],['customers','客戶資料'],['staff','員工管理'],['services','消費項目'],['products','髮品資料'],['reports','業績分析'],['setup','系統設定']];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Math.round(n||0).toLocaleString('zh-TW');
+const today=()=>iso(new Date());
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const roc=s=>{if(!s)return'';const[y,m,d]=s.split('-');return (y-1911)+'/'+m+'/'+d};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const daysAgo=s=>s?Math.floor((new Date(today())-new Date(s))/864e5):null;
+const slot=t=>{const h=+(t||'12:00').split(':')[0];return h<12?'早場':h<17?'午場':'晚場'};
+const byId=(c,id)=>S[c].find(x=>x.id===id);
+const cust=id=>byId('customers',id)||{name:'（散客）'};
+const staffName=id=>(byId('staff',id)||{}).name||'';
+const findItem=code=>S.services.find(s=>s.code===code)||S.products.find(p=>p.code===code);
+const isPre=code=>/^z/i.test(code||'');
+
+/* ---------- 資料層 ---------- */
+async function save(c,obj){
+  if(!obj.id)obj.id=uid();
+  const {id,...body}=obj;
+  if(db){try{await db.collection(c).doc(id).set(JSON.parse(JSON.stringify(body)))}catch(e){toast(e.code==='quota_exceeded'?'資料庫已滿，請刪除舊資料後再試':'儲存失敗：'+(e.message||e.code));throw e}}
+  const i=S[c].findIndex(x=>x.id===id);if(i>=0)S[c][i]=obj;else S[c].push(obj);render();
+}
+async function del(c,id){if(db){try{await db.collection(c).doc(id).delete()}catch(e){toast('刪除失敗');throw e}}S[c]=S[c].filter(x=>x.id!==id);render()}
+async function saveConfig(){if(db)await db.doc('config/main').set({...S.config});render()}
+function connect(){
+  let got=new Set(),timer=setTimeout(()=>{if(!ready){toast('資料暫時無法取得，請稍後重新整理');}},10000);
+  COLS.forEach(c=>db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>({id:d.id,...d.data()}));got.add(c);if(got.size>=COLS.length&&!ready){ready=true;clearTimeout(timer)}if(ready)queue()},e=>{clearTimeout(timer);toast('資料連線中斷（'+e.code+'）')}));
+  db.doc('config/main').onSnapshot(s=>{if(s.exists)S.config={...S.config,...s.data()};cfgReady=true;queue()},()=>{cfgReady=true;queue()});
+}
+let q=0;function queue(){if(q)return;q=requestAnimationFrame(()=>{q=0;render()})}
+
+/* ---------- 示範資料 ---------- */
+function makeSample(){
+  let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;const pick=a=>a[Math.floor(r()*a.length)];
+  const staff=[['A00001','林雅婷','設計師',40],['A00002','陳志豪','設計師',38],['A00003','王思妤','設計師',40],['B00001','張佳穎','助理',0],['B00002','黃柏翰','助理',0]].map(([no,name,role,rate],i)=>({id:'st'+i,no,name,role,rate,phone:'09'+String(10000000+i*1234567).slice(0,8),hired:'2023-0'+(i+2)+'-01',active:true}));
+  const services=[['101','洗髮',300,0,30],['102','頭皮SPA洗',600,50,50],['201','剪髮',600,0,40],['202','精緻修剪',900,0,40],['301','冷燙',2200,400,80],['302','溫塑燙',3200,600,100],['501','吹整造型',500,0,30],['502','新娘秘書造型',4800,300,150],['601','基礎護髮',800,150,50],['602','結構式護髮',1600,350,80],['701','單色染',1800,350,80],['702','挑染/漸層',3500,700,120],['901','臉部保養',1200,200,60]].map(([code,name,price,mat,ab],i)=>({id:'sv'+i,code,name,price,material:mat,asstBonus:ab}));
+  const products=[['A01','胺基酸洗髮精 500ml',880,420,30],['A02','修護髮膜 200ml',1200,560,40],['B01','抗毛躁精華油',950,400,30],['B02','造型髮蠟',650,260,20],['Z02','洗髮卷 10 張',2700,0,100]].map(([code,name,price,cost,bonus],i)=>({id:'pd'+i,code,name,price,cost,bonus}));
+  const fam='陳林黃張李王吳劉蔡楊許鄭謝郭洪曾周賴'.split(''),giv=['怡君','雅雯','淑芬','佩珊','冠廷','家豪','欣怡','宗翰','美玲','俊傑','詩涵','思穎','建宏','雅琪','承恩','品妤','柏宇','宜庭','鈺婷','子晴','佳蓉','志明','依婷','冠宇','雅惠','明哲','曉雯','郁婷','宏毅','靜宜'];
+  const now=new Date();
+  const customers=Array.from({length:120},(_,i)=>{const g=giv[(i*7+Math.floor(i/giv.length))%giv.length];const b=new Date(1965+Math.floor(r()*40),Math.floor(r()*12),1+Math.floor(r()*27));if(i<6)b.setMonth(now.getMonth());return{id:'cu'+i,no:String(i+1).padStart(6,'0'),name:fam[(i*5+Math.floor(i/fam.length))%fam.length]+g,phone:'09'+String(10000000+Math.floor(r()*89999999)),gender:/(廷|豪|翰|傑|宏|恩|宇|明|哲|毅)/.test(g)?'男':'女',birthday:r()<.9?iso(b):'',designer:'st'+Math.floor(r()*3),source:pick(['路過','朋友介紹','朋友介紹','Google','Instagram','LINE']),note:i%9===0?'頭皮較敏感，染劑需先測試':'',created:iso(new Date(now-864e5*(200+r()*400)))}});
+  const tickets=[];let seq={};const main=services.filter(s=>s.code[0]!=='1');
+  const prof=customers.map((c,i)=>({c,w:(.3+r()*1.5)*(i%10===0?2.5:1),pref:main[Math.floor(r()*main.length)],pref2:main[Math.floor(r()*main.length)],prod:r()*.4,stop:i%9===4?60+Math.floor(r()*120):0,start:i%11===3?5+Math.floor(r()*55):999}));
+  for(let d=150;d>=0;d--){const dt=new Date(now-864e5*d),ds=iso(dt);if(dt.getDay()===1)continue;const n=d===0?5:3+Math.floor(r()*4)+(dt.getDay()===6||dt.getDay()===0?2:0);
+    const el=prof.filter(p=>d>=p.stop&&d<=p.start&&p.c.id!=='cu19');const tw=el.reduce((a,p)=>a+p.w,0);
+    for(let k=0;k<n;k++){let x=r()*tw,P=el[0];for(const p of el){x-=p.w;if(x<=0){P=p;break}}const c=P.c;
+      const des=r()<.75?c.designer:'st'+Math.floor(r()*3);const items=[];const m=r()<.6?P.pref:r()<.6?P.pref2:pick(main);
+      items.push({kind:'svc',code:'101',name:'洗髮',amount:300,assistant:'st'+(3+Math.floor(r()*2))});items.push({kind:'svc',code:m.code,name:m.name,amount:m.price,assistant:r()<.6?'st'+(3+Math.floor(r()*2)):''});
+      if(m.code[0]==='7'&&r()<.45){const h=services.find(s=>s.code==='601');items.push({kind:'svc',code:h.code,name:h.name,amount:h.price,assistant:''})}
+      if(r()<P.prod){const p=pick(products.slice(0,4));items.push({kind:'prod',code:p.code,name:p.name,amount:p.price,assistant:''})}
+      seq[ds]=(seq[ds]||0)+1;const h=10+Math.floor(r()*r()*11);
+      tickets.push({id:'tk'+ds.replace(/-/g,'')+seq[ds],no:ds.replace(/-/g,'')+'-'+String(seq[ds]).padStart(3,'0'),date:ds,time:String(h).padStart(2,'0')+':'+(r()<.5?'00':'30'),customerId:r()<.06?'':c.id,designer:des,appointed:des===c.designer,items,pay:r()<.25?'刷卡':r()<.15?'行動支付':'現金'})}}
+  const appointments=[];const nowM=now.getHours()*60+now.getMinutes();let an=0;
+  for(let d=-4;d<=10;d++){const dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d),ds=iso(dt);if(dt.getDay()===1)continue;
+    for(let di=0;di<3;di++){let t=600+Math.floor(r()*3)*30;while(t<1140){if(r()<(d>5?.35:.62)){const P=prof[Math.floor(r()*prof.length)];const m=r()<.6?P.pref:pick(main);const sv=['101',m.code];if(m.code[0]==='7'&&r()<.4)sv.push('601');
+        const mins=Math.ceil(sv.reduce((x,c)=>x+({1:30,2:60,3:150,5:60,6:45,7:120,9:60}[c[0]]),0)/30)*30;const guest=r()<.08;const des=r()<.85?'st'+di:'';const asx=r()<.55?'st'+(3+Math.floor(r()*2)):'';
+        const st=d<0?(r()<.88?'已到店':'未到'):d===0?(t+mins<=nowM?(r()<.9?'已到店':'未到'):'已預約'):(r()<.06?'取消':'已預約');
+        appointments.push({id:'ap'+(an++),date:ds,start:String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'),minutes:mins,customerId:guest?'':P.c.id,guestName:guest?pick(fam)+pick(['小姐','先生','小姐']):'',guestPhone:guest?'09'+String(10000000+Math.floor(r()*89999999)):'',designer:des||'',assistant:asx,services:sv,source:pick(['電話','LINE','LINE','現場']),status:st,note:r()<.12?pick(['想剪短一點','上次染完有點刺激，請先測試','會帶小孩一起來','可能晚 10 分鐘到']):'',created:iso(new Date(dt-864e5*(2+Math.floor(r()*10))))});t+=mins+(r()<.5?0:30)}else t+=30}}}
+  return{staff,services,products,customers,tickets,appointments};
+}
+async function loadSample(){
+  const d=makeSample();let n=0;const all=[];for(const c of Object.keys(d))for(const o of d[c])all.push([c,o]);
+  if(!db){Object.assign(S,d);render();return}
+  for(let i=0;i<all.length;i+=8){await Promise.all(all.slice(i,i+8).map(([c,o])=>{const{id,...b}=o;return db.collection(c).doc(id).set(b)}));n=Math.min(all.length,i+8);if(n%40===0)toast('匯入中 '+n+' / '+all.length)}
+  toast('示範資料已載入');
+}
+
+/* ---------- 計算 ---------- */
+function ticketTotal(t){return (t.items||[]).reduce((a,i)=>a+(+i.amount||0),0)}
+function ticketRevenue(t){return (t.items||[]).reduce((a,i)=>a+(i.kind==='prod'&&isPre(i.code)?0:(+i.amount||0)),0)}
+function inRange(t,a,b){return t.date>=a&&t.date<=b}
+function perf(a,b){
+  const m={};S.staff.forEach(s=>m[s.id]={s,svc:0,prod:0,svcComm:0,prodComm:0,asst:0,bonus:0,appt:0,walk:0,tickets:0});
+  S.tickets.filter(t=>inRange(t,a,b)).forEach(t=>{const d=m[t.designer];if(d){d.tickets++;t.appointed?d.appt++:d.walk++}
+    (t.items||[]).forEach(i=>{const amt=+i.amount||0;
+      if(i.kind==='svc'){const sv=S.services.find(s=>s.code===i.code)||{};if(d){d.svc+=amt;d.svcComm+=Math.max(0,amt-(+sv.material||0))*(+d.s.rate||0)/100}
+        const as=m[i.assistant];if(as)as.asst+=(+sv.asstBonus||0)}
+      else{const p=S.products.find(x=>x.code===i.code)||{};const seller=m[i.assistant]||d;if(!seller)return;
+        if(isPre(i.code)){seller.bonus+=(+p.bonus||0)}else{seller.prod+=amt;seller.prodComm+=Math.max(0,amt-(+p.cost||0));seller.bonus+=(+p.bonus||0)}}})});
+  return Object.values(m).filter(x=>x.s.active!==false||x.tickets||x.asst||x.bonus);
+}
+function custStats(id){const ts=S.tickets.filter(t=>t.customerId===id).sort((a,b)=>b.date.localeCompare(a.date));return{ts,last:ts[0]?.date,sum:ts.reduce((a,t)=>a+ticketTotal(t),0)}}
+
+/* ---------- 共用 UI ---------- */
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+function modal(html,onMount){const L=$('#layer');L.innerHTML='<div class="ov"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';const ov=L.firstChild;ov.addEventListener('click',e=>{if(e.target===ov||e.target.dataset.close!==undefined)close()});onMount&&onMount(ov.firstChild);const f=ov.querySelector('input,select');f&&f.focus()}
+function close(){$('#layer').innerHTML=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+function field(f,v){const val=v??f.def??'';const cls=(f.full?'full ':'')+(f.req?'r':'');
+  let inp;if(f.type==='select')inp='<select name="'+f.k+'">'+f.opts.map(o=>{const[ov,ol]=Array.isArray(o)?o:[o,o];return'<option value="'+esc(ov)+'"'+(String(ov)===String(val)?' selected':'')+'>'+esc(ol)+'</option>'}).join('')+'</select>';
+  else if(f.type==='textarea')inp='<textarea name="'+f.k+'" rows="2">'+esc(val)+'</textarea>';
+  else inp='<input name="'+f.k+'" type="'+(f.type||'text')+'" value="'+esc(val)+'"'+(f.ph?' placeholder="'+esc(f.ph)+'"':'')+(f.ro?' readonly':'')+'>';
+  return'<label class="'+cls+'"><span>'+esc(f.label)+'</span>'+inp+'</label>'}
+function formModal(title,sub,fields,obj,onSave,extra=''){
+  modal('<h3>'+esc(title)+'</h3><p class="sub">'+esc(sub)+'</p><form class="form">'+fields.map(f=>field(f,obj[f.k])).join('')+'</form>'+extra+'<div class="err"></div><div class="acts"><button class="btn" data-close>取消</button><button class="btn pri" id="ok">儲存</button></div>',m=>{
+    m.querySelector('#ok').onclick=async()=>{const fd=Object.fromEntries(new FormData(m.querySelector('form')));fields.forEach(f=>{if(f.type==='number')fd[f.k]=+fd[f.k]||0});
+      for(const f of fields)if(f.req&&String(fd[f.k]).trim()===''){m.querySelector('.err').textContent=f.label+' 為必填';return}
+      const msg=await onSave({...obj,...fd},m);if(msg){m.querySelector('.err').textContent=msg;return}close()}})}
+function confirmBox(title,text,btns){modal('<h3>'+esc(title)+'</h3><p>'+esc(text)+'</p><div class="acts"><button class="btn" data-close>取消</button>'+btns.map((b,i)=>'<button class="btn '+(b.cls||'')+'" data-i="'+i+'">'+esc(b.label)+'</button>').join('')+'</div>',m=>m.querySelectorAll('[data-i]').forEach(x=>x.onclick=async()=>{await btns[+x.dataset.i].fn();close()}))}
+const QR=[['today','今日'],['yday','昨日'],['week','近 7 天'],['month','本月'],['last','上月'],['d30','近 30 天'],['m3','近 3 個月'],['year','今年'],['lyear','去年']];
+function quick(v){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),T=today(),ago=d=>iso(new Date(y,m,n.getDate()-d));return{today:[T,T],yday:[ago(1),ago(1)],week:[ago(6),T],month:[iso(new Date(y,m,1)),T],last:[iso(new Date(y,m-1,1)),iso(new Date(y,m,0))],d30:[ago(29),T],m3:[iso(new Date(y,m-2,1)),T],year:[y+'-01-01',T],lyear:[(y-1)+'-01-01',(y-1)+'-12-31']}[v]}
+function range(id,st){const on=QR.find(([k])=>{const r=quick(k);return r[0]===st.a&&r[1]===st.b});
+  return'<div class="rbar"><div class="chips" role="group" aria-label="快捷區間">'+QR.map(([k,l])=>'<button type="button" class="chip'+(on&&on[0]===k?' on':'')+'" data-q="'+k+'" aria-pressed="'+(on&&on[0]===k)+'">'+l+'</button>').join('')+'</div><div class="custom'+(on?'':' on')+'"><span>自訂</span><input type="date" id="'+id+'a" value="'+st.a+'" aria-label="起始日"><span>至</span><input type="date" id="'+id+'b" value="'+st.b+'" aria-label="結束日"></div></div>'}
+function bindRange(id,st,cb){const a=$('#'+id+'a'),b=$('#'+id+'b'),box=a.closest('.rbar');box.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{[st.a,st.b]=quick(x.dataset.q);cb()});
+  const ch=()=>{if(!a.value||!b.value)return;st.a=a.value;st.b=b.value;if(st.a>st.b)[st.a,st.b]=[st.b,st.a];cb()};a.onchange=ch;b.onchange=ch}
+function head(t,sub,btn){return'<div class="head"><div><h1>'+t+'</h1>'+(sub?'<p class="sub">'+sub+'</p>':'')+'</div>'+(btn||'')+'</div>'}
+
+/* ---------- 頁面 ---------- */
+const V={};
+/* ---------- 預約行程 ---------- */
+const DUR={1:30,2:60,3:150,5:60,6:45,7:120,9:60};
+const svcMin=v=>+v.minutes||DUR[String(v.code)[0]]||60;
+const toMin=t=>{const[h,m]=String(t||'0:0').split(':');return(+h||0)*60+(+m||0)};
+const fromMin=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const WD='日一二三四五六';
+const wdOf=d=>new Date(d).getDay();
+const cfgOpen=()=>toMin(S.config.open||'10:00'),cfgClose=()=>toMin(S.config.close||'21:00'),cfgStep=()=>+S.config.step||30;
+const closedDays=()=>Array.isArray(S.config.closed)?S.config.closed:[1];
+const isClosed=d=>closedDays().includes(wdOf(d));
+const AST={'已預約':'','已到店':'done','未到':'miss','取消':'cancel'};
+const apName=a=>a.customerId?cust(a.customerId).name:(a.guestName||'（未填姓名）');
+const apPhone=a=>a.customerId?(cust(a.customerId).phone||''):(a.guestPhone||'');
+const apSvc=a=>(a.services||[]).map(c=>(S.services.find(s=>s.code===c)||{name:c}).name);
+const apsOn=d=>S.appointments.filter(a=>a.date===d).sort((x,y)=>x.start.localeCompare(y.start));
+const BK={date:'',view:'day',cancel:false};
+const schedDef=s=>s.role==='設計師'||s.role==='助理';
+const schedOn=s=>s.active!==false&&(s.sched!=null?!!s.sched:schedDef(s));
+const roleRank=s=>({'設計師':0,'助理':1,'店長':2,'櫃台':3}[s.role]??4);
+const schedStaff=()=>S.staff.filter(schedOn).sort((a,b)=>roleRank(a)-roleRank(b)||String(a.no).localeCompare(String(b.no)));
+const staffOpts=(sel,empty)=>'<option value="">'+empty+'</option>'+['設計師','助理','店長','櫃台'].map(r=>{const ls=S.staff.filter(x=>(x.active!==false||x.id===sel)&&(x.role===r||(r==='櫃台'&&!['設計師','助理','店長'].includes(x.role))));return ls.length?'<optgroup label="'+r+'">'+ls.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===sel?' selected':'')+'>'+esc(x.name)+(x.active===false?'（離職）':'')+'</option>').join('')+'</optgroup>':''}).join('');
+const PXM=1.3;
+const mdw=d=>(+d.slice(5,7))+'/'+(+d.slice(8,10))+'（'+WD[wdOf(d)]+'）';
+
+V.booking=()=>{if(!BK.date)BK.date=today();const d=BK.date;
+  const nav='<div class="tools bk-nav"><div class="seg2"><button class="btn'+(BK.view==='day'?' pri':'')+'" data-v="day">日</button><button class="btn'+(BK.view==='week'?' pri':'')+'" data-v="week">週</button><button class="btn'+(BK.view==='month'?' pri':'')+'" data-v="month">月</button></div>'+
+    '<button class="btn" id="bkPrev" aria-label="往前">‹</button><button class="btn" id="bkToday">今天</button><button class="btn" id="bkNext" aria-label="往後">›</button><input type="date" id="bkDate" value="'+d+'">'+
+    (BK.view==='day'?'<label class="chk"><input type="checkbox" id="bkCan"'+(BK.cancel?' checked':'')+'> 顯示已取消</label>':'')+'</div>';
+  if(BK.view==='week')return head('預約行程',weekTitle(d),'<button class="btn pri" id="bkNew">＋ 新增預約</button>')+nav+weekView(d);
+  if(BK.view==='month')return head('預約行程',(+d.slice(0,4)-1911)+' 年 '+(+d.slice(5,7))+' 月','<button class="btn pri" id="bkNew">＋ 新增預約</button>')+nav+monthView(d);
+  const list=apsOn(d);const live=list.filter(a=>a.status!=='取消');
+  const sub=roc(d)+'（'+WD[wdOf(d)]+'）'+(isClosed(d)?'・公休日':'')+'・預約 '+live.length+' 位'+(live.length?'（已到店 '+live.filter(a=>a.status==='已到店').length+'、未到 '+live.filter(a=>a.status==='未到').length+'）':'');
+  return head('預約行程',sub,'<div class="tools" style="margin:0"><button class="btn" id="bkCols">行程表人員</button><button class="btn" id="bkRemind">預約提醒訊息</button><button class="btn pri" id="bkNew">＋ 新增預約</button></div>')+nav+
+    (isClosed(d)?'<div class="note" style="margin-bottom:12px">這天是公休日（可在「系統設定」調整）。</div>':'')+
+    '<div class="card sc-card">'+dayGrid(d,list)+'<p class="sub cap" style="margin:10px 0 0">點空白處新增預約、點預約可修改或到店開單；顏色：粉紅＝已預約、綠＝已到店、灰＝未到；斜紋＝助理協助的預約。</p></div>'+
+    '<div class="card" style="margin-top:18px"><h2>當日預約名單</h2>'+(list.length?'<table class="stack"><thead><tr><th>時間</th><th>顧客</th><th>電話</th><th>設計師</th><th>服務項目</th><th>來源</th><th>狀態</th><th></th></tr></thead><tbody>'+
+    list.map(a=>'<tr class="click" data-ap="'+esc(a.id)+'"><td>'+esc(a.start)+'–'+fromMin(toMin(a.start)+(+a.minutes||60))+'</td><td>'+esc(apName(a))+(a.customerId?'':' <span class="tag">非會員</span>')+'</td><td>'+esc(apPhone(a))+'</td><td>'+esc(staffName(a.designer)||'不指定')+'</td><td>'+esc(apSvc(a).join('、'))+'</td><td>'+esc(a.source||'')+'</td><td>'+stTag(a.status)+'</td><td>'+(a.status==='已預約'?'<button class="btn sm pri" data-in="'+esc(a.id)+'">到店開單</button>':'')+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">這天還沒有預約</div>')+'</div>';
+};
+function stTag(s){return'<span class="tag st-'+(AST[s]||'on')+'">'+esc(s||'已預約')+'</span>'}
+function monthView(d){const y=+d.slice(0,4),mo=+d.slice(5,7)-1;const first=iso(new Date(y,mo,1)),last=iso(new Date(y,mo+1,0));
+  const gs=weekStart(first);const ge=addD(weekStart(last),6);const all=S.appointments.filter(a=>a.date>=first&&a.date<=last);const live=all.filter(a=>a.status!=='取消');
+  const cap=Math.max(1,(cfgClose()-cfgOpen())*Math.max(1,schedStaff().filter(x=>x.role==='設計師').length||schedStaff().length));
+  const past=live.filter(a=>a.date<today()||(a.date===today()&&a.status!=='已預約'));const miss=past.filter(a=>a.status==='未到').length;
+  const openDays=(()=>{let n=0;for(let x=first;x<=last;x=addD(x,1))if(!isClosed(x))n++;return n})();
+  const busy=[...new Set(live.map(a=>a.date))].map(x=>({x,n:live.filter(a=>a.date===x).length})).sort((a,b)=>b.n-a.n)[0];
+  const sum='<div class="kpis">'+kpi('本月預約',live.length+' 位',null,null,{dark:1,note:'營業 '+openDays+' 天・平均每天 '+(openDays?(live.length/openDays).toFixed(1):0)+' 位'})+
+    kpi('已到店',live.filter(a=>a.status==='已到店').length+' 位',null,null,{note:'尚待到店 '+live.filter(a=>a.status==='已預約').length+' 位'})+
+    kpi('未到（爽約）',miss+' 位',null,null,{note:'爽約率 '+pct(miss,past.length)+'%'})+kpi('取消',(all.length-live.length)+' 位',null,null,{note:busy?'最滿的一天 '+mdw(busy.x)+' '+busy.n+' 位':'&nbsp;'})+'</div>'+
+    (()=>{const ppl=schedStaff().concat(S.staff.filter(x=>!schedOn(x)&&live.some(a=>a.designer===x.id||a.assistant===x.id)));const mt=S.tickets.filter(t=>t.date>=first&&t.date<=last);
+      const rows=ppl.map(x=>{const own=live.filter(a=>a.designer===x.id),as=live.filter(a=>a.assistant===x.id);const mins=own.concat(as).reduce((t,a)=>t+(+a.minutes||60),0);const ti=mt.reduce((n,t)=>n+(t.items||[]).filter(i=>i.assistant===x.id).length,0);const tk=mt.filter(t=>t.designer===x.id).length;
+        return'<tr><td>'+esc(x.name)+(x.active===false?' <span class="tag">離職</span>':'')+'</td><td><span class="tag">'+esc(x.role)+'</span></td><td class="num">'+own.length+'</td><td class="num">'+as.length+'</td><td class="num">'+Math.round(mins/6)/10+' 小時</td><td class="num">'+tk+'</td><td class="num">'+ti+'</td></tr>'}).join('');
+      const un=live.filter(a=>!a.designer).length;
+      return'<div class="card" style="margin-bottom:14px"><div class="ch"><h2>本月人員工作量</h2><button class="btn sm" id="bkCols2">行程表人員</button></div><div class="scroll"><table class="stack"><thead><tr><th>人員</th><th>職稱</th><th class="num">主要服務預約</th><th class="num">協助預約</th><th class="num">預約總時數</th><th class="num">美髮單（主要）</th><th class="num">美髮單協助項目</th></tr></thead><tbody>'+rows+(un?'<tr><td>不指定</td><td></td><td class="num">'+un+'</td><td></td><td></td><td></td><td></td></tr>':'')+'</tbody></table></div><p class="sub cap" style="margin:8px 0 0">預約數不含取消；「美髮單協助項目」是實際開單時明細上掛這位人員為助理／店販人的項目數，可看助理實際做了多少。</p></div>'})();  let cells='';for(let x=gs;x<=ge;x=addD(x,1)){const inM=x>=first&&x<=last;const ls=apsOn(x).filter(a=>a.status!=='取消');const mins=ls.reduce((t,a)=>t+(+a.minutes||60),0);const load=Math.min(100,Math.round(mins/cap*100));const off=isClosed(x);
+    cells+='<button class="mc'+(inM?'':' out')+(x===today()?' now':'')+(off?' off':'')+'" data-day="'+x+'" data-tip="'+esc(mdw(x)+(off?'（公休）':'')+'\n預約 '+ls.length+' 位'+(ls.length?'・約 '+Math.round(mins/60*10)/10+' 小時\n滿檔程度 '+load+'%':'')+(ls.length?'\n'+ls.slice(0,8).map(a=>a.start+' '+apName(a)+'（'+(staffName(a.designer)||'不指定')+'）').join('\n')+(ls.length>8?'\n…還有 '+(ls.length-8)+' 位':''):''))+'">'+
+      '<span class="mc-d">'+(+x.slice(8,10))+(off?'<small>公休</small>':'')+(ls.length?'<b>'+ls.length+'</b>':'')+'</span>'+
+      (ls.length?'<span class="mc-bar"><i style="width:'+load+'%"></i></span><span class="mc-ls">'+ls.slice(0,3).map(a=>'<span class="'+(AST[a.status]||'')+'">'+esc(a.start+' '+apName(a))+'</span>').join('')+(ls.length>3?'<span class="mut">+'+(ls.length-3)+' 位</span>':'')+'</span>':'')+'</button>'}
+  return sum+'<div class="card mcal"><div class="mc-h">'+['一','二','三','四','五','六','日'].map(w=>'<span>週'+w+'</span>').join('')+'</div><div class="mc-g">'+cells+'</div><p class="sub cap" style="margin:10px 0 0">數字＝預約人數、色條＝預約時數占營業時間的比例（滿檔程度）；點日期看當天時段表。</p></div>'}
+function weekStart(d){const x=new Date(d);const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return iso(x)}
+function weekTitle(d){const a=weekStart(d),b=addD(a,6);return roc(a)+' – '+roc(b)+'・預約 '+S.appointments.filter(x=>x.date>=a&&x.date<=b&&x.status!=='取消').length+' 位'}
+function weekView(d){const a=weekStart(d);const days=[0,1,2,3,4,5,6].map(i=>addD(a,i));
+  return'<div class="wk scroll">'+days.map(x=>{const ls=apsOn(x).filter(p=>p.status!=='取消');return'<div class="wk-d'+(x===today()?' now':'')+(isClosed(x)?' off':'')+'"><button class="wk-h" data-day="'+x+'"><b>'+mdw(x)+'</b><span>'+(isClosed(x)?'公休':ls.length+' 位')+'</span></button>'+
+    (ls.length?ls.map(p=>'<button class="wk-i '+(AST[p.status]||'')+'" data-ap="'+esc(p.id)+'" data-tip="'+esc(p.start+' '+apName(p)+'\n設計師：'+(staffName(p.designer)||'不指定')+'\n'+apSvc(p).join('、')+'\n'+(p.status||'已預約'))+'"><b>'+esc(p.start)+'</b> '+esc(apName(p))+'<small>'+esc(staffName(p.designer)||'不指定')+'・'+esc(apSvc(p).join('、'))+'</small></button>').join(''):'<p class="mut wk-e">'+(isClosed(x)?'':'無預約')+'</p>')+'</div>'}).join('')+'</div>'}
+function dayGrid(d,list){
+  const shown=list.filter(a=>BK.cancel||a.status!=='取消');
+  const base=schedStaff();const ids=new Set(base.map(x=>x.id));const extra=[];
+  shown.forEach(a=>[a.designer,a.assistant].forEach(id=>{if(id&&!ids.has(id)&&byId('staff',id)){ids.add(id);extra.push(byId('staff',id))}}));
+  const cols=base.concat(extra).map(x=>({id:x.id,name:x.name,role:x.role,off:!schedOn(x)}));
+  const unas=a=>!a.designer||!cols.some(c=>c.id===a.designer);if(shown.some(unas))cols.push({id:'',name:'不指定',role:''});
+  let o=cfgOpen(),c=cfgClose();shown.forEach(a=>{o=Math.min(o,Math.floor(toMin(a.start)/60)*60);c=Math.max(c,toMin(a.start)+(+a.minutes||60))});c=Math.ceil(c/60)*60;
+  const H=(c-o)*PXM,st=cfgStep();
+  let times='';for(let m=o;m<c;m+=st)times+='<span class="'+(m%60?'half':'')+'" style="top:'+((m-o)*PXM)+'px">'+fromMin(m)+'</span>';
+  const nowM=toMin(new Date().toTimeString().slice(0,5));const showNow=d===today()&&nowM>=o&&nowM<=c;
+  const inCol=(col,a)=>col.id?(a.designer===col.id?'main':a.assistant===col.id?'assist':''):(unas(a)?'main':'');
+  const colHtml=cols.map(col=>{const ap=shown.map(a=>({a,k:inCol(col,a)})).filter(x=>x.k).map(x=>({...x,s:toMin(x.a.start),e:toMin(x.a.start)+(+x.a.minutes||60)})).sort((x,y)=>x.s-y.s);
+    let grp=[],end=-1;const flush=()=>{const lanes=[];grp.forEach(g=>{let i=lanes.findIndex(e=>e<=g.s);if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=g.e;g.l=i});grp.forEach(g=>g.n=lanes.length);grp=[]};
+    ap.forEach(g=>{if(grp.length&&g.s>=end){flush();end=-1}grp.push(g);end=Math.max(end,g.e)});flush();
+    return'<div class="sc-col'+(col.role==='設計師'||!col.role?'':' sc-asst')+'" data-d="'+esc(col.id)+'" data-o="'+o+'" style="height:'+H+'px;--slot:'+(st*PXM)+'px;--hour:'+(60*PXM)+'px">'+(showNow?'<i class="sc-now" style="top:'+((nowM-o)*PXM)+'px"></i>':'')+
+      ap.map(g=>{const a=g.a,h=Math.max(26,(g.e-g.s)*PXM-3);const sv=apSvc(a).join('、');const as=g.k==='assist';
+        const sub=as?'協助 '+(staffName(a.designer)||'不指定'):(a.assistant&&col.id?'助理 '+staffName(a.assistant)+(sv?'・'+sv:''):sv);
+        return'<button class="ap '+(AST[a.status]||'')+(as?' assist':'')+'" data-ap="'+esc(a.id)+'" style="top:'+((g.s-o)*PXM+1)+'px;height:'+h+'px;left:calc('+(g.l/g.n*100)+'% + 3px);width:calc('+(100/g.n)+'% - 6px)" data-tip="'+esc(a.start+'–'+fromMin(g.e)+'  '+apName(a)+'\n'+(apPhone(a)?apPhone(a)+'\n':'')+'設計師：'+(staffName(a.designer)||'不指定')+(a.assistant?'・助理：'+staffName(a.assistant):'')+'\n'+(sv?sv+'\n':'')+(a.status||'已預約')+(a.note?'\n備註：'+a.note:''))+'"><b>'+esc(a.start)+' '+esc(apName(a))+'</b>'+(h>40&&sub?'<small>'+esc(sub)+'</small>':'')+'</button>'}).join('')+'</div>'}).join('');
+  const cnt=col=>{const ls=shown.filter(a=>a.status!=='取消');const m=ls.filter(a=>inCol(col,a)==='main').length,x=ls.filter(a=>inCol(col,a)==='assist').length;return(m?m+' 位':'')+(x?(m?'・':'')+'協助 '+x:'')||'0 位'};
+  return'<div class="sc-wrap" id="scWrap"><div class="sc" style="grid-template-columns:52px repeat('+cols.length+',minmax(140px,1fr))"><div class="sc-h sc-corner"></div>'+cols.map(col=>'<div class="sc-h'+(col.role&&col.role!=='設計師'?' sc-asst':'')+'">'+esc(col.name)+(col.role?' <i class="rt">'+esc(col.role)+'</i>':'')+'<small>'+cnt(col)+(col.off?'・未顯示於行程表':'')+'</small></div>').join('')+
+    '<div class="sc-times" style="height:'+H+'px">'+times+'</div>'+colHtml+'</div></div>';
+}
+function colsModal(){const ls=S.staff.filter(x=>x.active!==false).sort((a,b)=>roleRank(a)-roleRank(b)||String(a.no).localeCompare(String(b.no)));
+  modal('<h3>行程表人員</h3><p class="sub">勾選要出現在預約行程表上的人員。人員異動請到「員工管理」新增或轉入離職檔；這裡只決定誰顯示在行程表。</p><div class="pick-st">'+ls.map(x=>'<label class="chk"><input type="checkbox" value="'+esc(x.id)+'"'+(schedOn(x)?' checked':'')+'> '+esc(x.name)+' <span class="tag">'+esc(x.role)+'</span></label>').join('')+'</div><div class="acts"><a class="btn" href="#staff" data-close style="text-decoration:none">到員工管理</a><button class="btn" data-close>取消</button><button class="btn pri" id="colOk">儲存</button></div>',m=>{
+    m.querySelector('#colOk').onclick=async()=>{for(const i of m.querySelectorAll('input')){const x=byId('staff',i.value);if(x&&schedOn(x)!==i.checked)await save('staff',{...x,sched:i.checked})}close();toast('行程表人員已更新')}})}
+V.booking.bind=()=>{const go=n=>{if(BK.view==='month'){const x=new Date(BK.date);BK.date=iso(new Date(x.getFullYear(),x.getMonth()+n,1))}else BK.date=addD(BK.date,BK.view==='week'?7*n:n);render()};
+  $('#bkPrev').onclick=()=>go(-1);$('#bkNext').onclick=()=>go(1);$('#bkToday').onclick=()=>{BK.date=today();render()};$('#bkDate').onchange=e=>{if(e.target.value){BK.date=e.target.value;render()}};
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{BK.view=b.dataset.v;render()});
+  $('#bkCan')&&($('#bkCan').onchange=e=>{BK.cancel=e.target.checked;render()});
+  $('#bkNew').onclick=()=>apptModal(null,{date:BK.date});$('#bkRemind')&&($('#bkRemind').onclick=()=>remindModal(BK.date));$('#bkCols')&&($('#bkCols').onclick=colsModal);
+  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{BK.date=b.dataset.day;BK.view='day';render()});$('#bkCols2')&&($('#bkCols2').onclick=colsModal);
+  document.querySelectorAll('#main [data-ap]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-in]'))return;e.stopPropagation();apptModal(byId('appointments',b.dataset.ap))});
+  document.querySelectorAll('[data-in]').forEach(b=>b.onclick=e=>{e.stopPropagation();checkIn(byId('appointments',b.dataset.in))});
+  document.querySelectorAll('.sc-col').forEach(col=>col.onclick=e=>{if(e.target!==col)return;const m=+col.dataset.o+Math.floor(e.offsetY/PXM/cfgStep())*cfgStep();apptModal(null,{date:BK.date,start:fromMin(m),designer:col.dataset.d})});
+  const w=$('#scWrap');if(w&&BK.date===today()){const n=w.querySelector('.sc-now');if(n)w.scrollTop=Math.max(0,parseFloat(n.style.top)-120)}};
+
+function apptModal(a,pre){const isNew=!a;a=a?JSON.parse(JSON.stringify(a)):{date:today(),start:fromMin(Math.max(cfgOpen(),Math.ceil(toMin(new Date().toTimeString().slice(0,5))/cfgStep())*cfgStep())),minutes:60,customerId:'',guestName:'',guestPhone:'',designer:'',services:[],assistant:'',source:'電話',status:'已預約',note:'',...(pre||{})};
+  const c0=a.customerId?byId('customers',a.customerId):null;
+  const opt=c=>c.no+' '+c.name+' '+c.phone;
+  const svcs=S.services.slice().sort((x,y)=>x.code.localeCompare(y.code));
+  const times=[];for(let m=Math.min(cfgOpen(),toMin(a.start));m<=Math.max(cfgClose()-15,toMin(a.start));m+=15)times.push(fromMin(m));
+  const durs=[];for(let m=15;m<=360;m+=15)durs.push(m);if(!durs.includes(+a.minutes))durs.push(+a.minutes);
+  modal('<h3>'+(isNew?'新增預約':'預約：'+esc(apName(a)))+'</h3><p class="sub">'+(isNew?'電話、LINE 或現場預約都在這裡登記':'建立於 '+esc(a.created||'')+(a.ticketNo?'・已開單 '+esc(a.ticketNo):''))+'</p>'+
+    '<form class="form" id="af2"><label class="r"><span>日期</span><input type="date" name="date" value="'+esc(a.date)+'"></label><label class="r"><span>開始時間</span><select name="start">'+times.map(t=>'<option'+(t===a.start?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
+    '<label class="full r"><span>顧客（輸入姓名、電話或會員卡號搜尋；找不到就當非會員登記）</span><input name="who" list="custList" autocomplete="off" value="'+esc(c0?opt(c0):a.guestName)+'"><datalist id="custList">'+S.customers.map(c=>'<option value="'+esc(opt(c))+'">').join('')+'</datalist></label>'+
+    '<label><span>電話</span><input name="phone" type="tel" value="'+esc(c0?c0.phone:a.guestPhone)+'"'+(c0?' readonly':'')+'></label>'+
+    '<label><span>設計師（主要服務人員）</span><select name="designer">'+staffOpts(a.designer,'不指定')+'</select></label>'+
+    '<label><span>協助助理</span><select name="assistant">'+staffOpts(a.assistant||'','不需要')+'</select></label>'+
+    '<div class="full"><span class="lbl">服務項目（可複選，預計時間會自動加總）</span><div class="chips svc-pick">'+svcs.map(v=>'<label class="chip'+(a.services.includes(v.code)?' on':'')+'"><input type="checkbox" value="'+esc(v.code)+'"'+(a.services.includes(v.code)?' checked':'')+' hidden>'+esc(v.name)+'<small>'+svcMin(v)+' 分</small></label>').join('')+'</div></div>'+
+    '<label><span>預計時間</span><select name="minutes">'+durs.sort((x,y)=>x-y).map(m=>'<option value="'+m+'"'+(m===+a.minutes?' selected':'')+'>'+(m>=60?Math.floor(m/60)+' 小時'+(m%60?' '+m%60+' 分':''):m+' 分')+'</option>').join('')+'</select></label>'+
+    '<label><span>預約來源</span><select name="source">'+['電話','LINE','現場','其他'].map(x=>'<option'+(x===a.source?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'+
+    (isNew?'':'<label><span>狀態</span><select name="status">'+['已預約','已到店','未到','取消'].map(x=>'<option'+(x===a.status?' selected':'')+'>'+x+'</option>').join('')+'</select></label>')+
+    '<label class="full"><span>備註</span><input name="note" value="'+esc(a.note)+'" placeholder="例：想改短、上次染髮過敏、會帶小孩"></label></form>'+
+    '<div class="note" id="apWarn" style="display:none"></div><div class="err"></div><div class="acts">'+(isNew?'':'<button class="btn warn" id="apDel">刪除</button>')+'<button class="btn" data-close>取消</button><button class="btn" id="apOk">儲存</button>'+(a.status==='已預約'?'<button class="btn pri" id="apIn">'+(isNew?'儲存並到店開單':'到店開單')+'</button>':'')+'</div>',m=>{
+    const f=m.querySelector('#af2'),warn=m.querySelector('#apWarn'),err=m.querySelector('.err');let warned='';
+    const resolve=()=>{const v=f.who.value.trim();const c=S.customers.find(x=>opt(x)===v)||S.customers.find(x=>v&&(x.no===v||x.phone===v.replace(/\D/g,'')));return c||null};
+    f.who.oninput=()=>{const c=resolve();if(c){f.phone.value=c.phone;f.phone.readOnly=true;if(!f.designer.value&&c.designer)f.designer.value=c.designer}else{if(f.phone.readOnly){f.phone.value='';f.phone.readOnly=false}}};
+    const pick=m.querySelector('.svc-pick');pick.onchange=e=>{const l=e.target.closest('label');l.classList.toggle('on',e.target.checked);const codes=[...pick.querySelectorAll('input:checked')].map(i=>i.value);
+      if(codes.length){const tot=codes.reduce((s,cd)=>s+svcMin(S.services.find(v=>v.code===cd)||{}),0);const r=Math.ceil(tot/15)*15;if(![...f.minutes.options].some(o=>+o.value===r))f.minutes.add(new Option(r+' 分',r));f.minutes.value=String(r)}};
+    const collect=()=>{const c=resolve();const o={...a,date:f.date.value,start:f.start.value,minutes:+f.minutes.value,designer:f.designer.value,assistant:f.assistant.value===f.designer.value?'':f.assistant.value,services:[...pick.querySelectorAll('input:checked')].map(i=>i.value),source:f.source.value,note:f.note.value.trim()};
+      if(f.status)o.status=f.status.value;if(c){o.customerId=c.id;o.guestName='';o.guestPhone=''}else{o.customerId='';o.guestName=f.who.value.trim();o.guestPhone=f.phone.value.replace(/[^\d+]/g,'')}if(!o.created)o.created=today();return o};
+    const check=o=>{if(!o.date)return'請選日期';if(!o.customerId&&!o.guestName)return'請填顧客姓名';return''};
+    const conflicts=o=>{const s=toMin(o.start),e=s+o.minutes;const w=[];if(isClosed(o.date))w.push('這天是公休日（週'+WD[wdOf(o.date)]+'）');if(s<cfgOpen()||e>cfgClose())w.push('超出營業時間 '+fromMin(cfgOpen())+'–'+fromMin(cfgClose()));
+      [o.designer,o.assistant].filter(Boolean).forEach(pid=>{const x=S.appointments.filter(p=>p.id!==o.id&&p.date===o.date&&(p.designer===pid||p.assistant===pid)&&p.status!=='取消'&&toMin(p.start)<e&&toMin(p.start)+(+p.minutes||60)>s);if(x.length)w.push(staffName(pid)+' 這段時間已有 '+x.map(p=>p.start+' '+apName(p)).join('、'))});
+      const same=S.appointments.filter(p=>p.id!==o.id&&p.date===o.date&&p.status!=='取消'&&(o.customerId?p.customerId===o.customerId:(o.guestName&&p.guestName===o.guestName)));if(same.length)w.push('這位顧客當天已有預約 '+same.map(p=>p.start).join('、'));return w};
+    const doSave=async(o,then)=>{const e=check(o);if(e)return err.textContent=e;const w=conflicts(o);const key=w.join('|');if(w.length&&warned!==key){warned=key;warn.style.display='';warn.innerHTML='<b>請確認：</b>'+w.map(esc).join('；')+'。若沒問題，再按一次即可儲存。';return}
+      await save('appointments',o);close();toast((isNew?'已新增預約 ':'已更新 ')+o.date.slice(5).replace('-','/')+' '+o.start+' '+apName(o));if(then)then(o)};
+    m.querySelector('#apOk').onclick=()=>doSave(collect());
+    m.querySelector('#apIn')&&(m.querySelector('#apIn').onclick=()=>doSave(collect(),o=>checkIn(o)));
+    m.querySelector('#apDel')&&(m.querySelector('#apDel').onclick=()=>confirmBox('刪除預約','確定刪除 '+a.date+' '+a.start+' '+apName(a)+' 的預約？若只是顧客取消，建議把狀態改成「取消」保留紀錄。',[{label:'刪除',cls:'warn',fn:()=>del('appointments',a.id)}]));
+  })}
+function checkIn(a){if(!a)return;close();
+  const items=(a.services||[]).map(cd=>{const v=S.services.find(s=>s.code===cd);return v?{kind:'svc',code:v.code,name:v.name,amount:+v.price||0,assistant:a.assistant||''}:null}).filter(Boolean);
+  const c=a.customerId?byId('customers',a.customerId):null;
+  ticketModal(null,{date:a.date,time:a.date===today()?new Date().toTimeString().slice(0,5):a.start,customerId:a.customerId||'',designer:a.designer||'',appointed:!!(a.designer&&c&&c.designer===a.designer),items},
+    async t=>{await save('appointments',{...a,status:'已到店',ticketNo:t.no,ticketId:t.id})});
+  if(!a.customerId&&a.guestName)toast('非會員預約：'+a.guestName+'，開單後可到「客戶資料」建檔')}
+function remindText(a){return'【'+S.config.shop+'】'+apName(a)+' 您好，提醒您 '+mdw(a.date)+' '+a.start+(a.designer?' 與 '+staffName(a.designer)+' 設計師':'')+' 的預約'+(apSvc(a).length?'（'+apSvc(a).join('、')+'）':'')+'，如需更改時間請來電或 LINE 告知，謝謝！'}
+function remindModal(d){const ls=apsOn(d).filter(a=>a.status==='已預約');
+  modal('<h3>預約提醒訊息</h3><p class="sub">'+roc(d)+'（'+WD[wdOf(d)]+'）尚未到店的預約 '+ls.length+' 位；複製後以 LINE 或簡訊傳給顧客。通常前一天傳最合適。</p>'+
+    (ls.length?ls.map((a,i)=>'<div class="rm"><div><b>'+esc(a.start+' '+apName(a))+'</b> <span class="mut">'+esc(apPhone(a))+'</span><p>'+esc(remindText(a))+'</p></div><button class="btn sm" data-cp="'+i+'">複製</button></div>').join(''):'<div class="empty">這天沒有待提醒的預約</div>')+
+    '<div class="acts">'+(ls.length>1?'<button class="btn" id="cpAll">全部複製</button>':'')+'<button class="btn pri" data-close>完成</button></div>',m=>{
+    const cp=t=>navigator.clipboard.writeText(t).then(()=>toast('已複製'),()=>toast('無法複製，請手動選取文字'));
+    m.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>cp(remindText(ls[+b.dataset.cp])));
+    m.querySelector('#cpAll')&&(m.querySelector('#cpAll').onclick=()=>cp(ls.map(a=>apPhone(a)+'\n'+remindText(a)).join('\n\n')))})}
+
+V.dashboard=()=>{
+  const td=today(),mo=td.slice(0,8)+'01';const tt=S.tickets.filter(t=>t.date===td);const mt=S.tickets.filter(t=>inRange(t,mo,td));const ta=apsOn(td).filter(a=>a.status!=='取消');
+  const mm=td.slice(5,7);const bday=S.customers.filter(c=>(c.birthday||'').slice(5,7)===mm);
+  const lost=S.customers.map(c=>({c,l:custStats(c.id).last})).filter(x=>x.l&&daysAgo(x.l)>=45).sort((a,b)=>a.l.localeCompare(b.l)).slice(0,8);
+  const d30=iso(new Date(Date.now()-29*864e5));const rank=perf(d30,td).filter(x=>x.s.role==='設計師').sort((a,b)=>(b.svc+b.prod)-(a.svc+a.prod));const mx=Math.max(1,...rank.map(x=>x.svc+x.prod));
+  if(!S.customers.length&&!S.tickets.length)return head('歡迎使用','目前還沒有任何資料')+'<div class="card"><h2>從哪裡開始？</h2><p>可以先載入一套示範資料（5 位員工、13 個消費項目、120 位客戶、近 5 個月的美髮單與前後兩週的預約），看看整套系統怎麼運作；之後到「系統設定」可一鍵清除，改輸入你自己的資料。</p><div class="acts" style="justify-content:flex-start"><button class="btn pri" id="sample">載入示範資料</button><a class="btn" href="#staff" style="text-decoration:none">從空白開始：先建員工</a></div></div>';
+  return head('今日概況',roc(td)+'（'+'日一二三四五六'[new Date().getDay()]+'）',' <button class="btn pri" id="newT">＋ 開美髮單</button>')+
+  '<div class="kpis"><div class="kpi dark"><span>今日營收</span><b>'+money(tt.reduce((a,t)=>a+ticketRevenue(t),0))+'</b></div><div class="kpi"><span>今日來客</span><b>'+tt.length+' 位</b></div><div class="kpi"><span>本月營收</span><b>'+money(mt.reduce((a,t)=>a+ticketRevenue(t),0))+'</b></div><div class="kpi"><span>今日預約</span><b>'+ta.length+' 位</b><small>'+(ta.length?'待到店 '+ta.filter(a=>a.status==='已預約').length+' 位':'&nbsp;')+'</small></div></div>'+
+  '<div class="card" style="margin-bottom:18px"><div class="ch"><h2>今日預約</h2><a class="btn sm" href="#booking" style="text-decoration:none">看行程表</a></div>'+(ta.length?'<table class="stack"><thead><tr><th>時間</th><th>顧客</th><th>電話</th><th>設計師</th><th>服務項目</th><th>狀態</th><th></th></tr></thead><tbody>'+ta.map(a=>'<tr class="click" data-ap="'+esc(a.id)+'"><td>'+esc(a.start)+'</td><td>'+esc(apName(a))+(a.customerId?'':' <span class="tag">非會員</span>')+'</td><td>'+esc(apPhone(a))+'</td><td>'+esc(staffName(a.designer)||'不指定')+'</td><td>'+esc(apSvc(a).join('、'))+'</td><td>'+stTag(a.status)+'</td><td>'+(a.status==='已預約'?'<button class="btn sm pri" data-in="'+esc(a.id)+'">到店開單</button>':'')+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">今天沒有預約</div>')+'</div>'+
+  '<div class="grid2"><div class="card"><h2>今日美髮單</h2>'+(tt.length?'<table class="stack"><thead><tr><th>時間</th><th>客戶</th><th>設計師</th><th>項目</th><th class="num">金額</th></tr></thead><tbody>'+tt.sort((a,b)=>a.time.localeCompare(b.time)).map(t=>'<tr class="click" data-t="'+esc(t.id)+'"><td>'+esc(t.time)+'</td><td>'+esc(cust(t.customerId).name)+'</td><td>'+esc(staffName(t.designer))+(t.appointed?' <span class="tag acc">指定</span>':'')+'</td><td>'+esc((t.items||[]).map(i=>i.name).join('、'))+'</td><td class="num">'+money(ticketTotal(t))+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">今天還沒有單據</div>')+'</div>'+
+  '<div class="card"><h2>近 30 天設計師業績</h2><div class="bars">'+(rank.map(x=>'<div class="row"><span>'+esc(x.s.name)+'</span><div class="bar"><i style="width:'+((x.svc+x.prod)/mx*100).toFixed(1)+'%"></i></div><span class="num">'+money(x.svc+x.prod)+'</span></div>').join('')||'<div class="empty">尚無資料</div>')+'</div></div></div>'+
+  '<div class="grid2" style="margin-top:18px"><div class="card"><h2>久未回店（45 天以上）</h2><p class="sub" style="margin:-4px 0 8px">適合主動傳訊息邀約回店</p>'+(lost.length?'<table class="stack"><thead><tr><th>客戶</th><th>電話</th><th>上次來店</th><th class="num">未回天數</th></tr></thead><tbody>'+lost.map(x=>'<tr class="click" data-c="'+esc(x.c.id)+'"><td>'+esc(x.c.name)+'</td><td>'+esc(x.c.phone)+'</td><td>'+roc(x.l)+'</td><td class="num">'+daysAgo(x.l)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">沒有久未回店的客戶</div>')+'</div>'+
+  '<div class="card"><h2>本月壽星</h2>'+(bday.length?'<table class="stack"><thead><tr><th>客戶</th><th>生日</th><th>電話</th></tr></thead><tbody>'+bday.map(c=>'<tr class="click" data-c="'+esc(c.id)+'"><td>'+esc(c.name)+'</td><td>'+esc((c.birthday||'').slice(5).replace('-','/'))+'</td><td>'+esc(c.phone)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">本月沒有壽星</div>')+'</div></div>';
+};
+V.dashboard.bind=()=>{$('#sample')&&($('#sample').onclick=loadSample);$('#newT')&&($('#newT').onclick=()=>ticketModal());
+  document.querySelectorAll('#main [data-ap]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-in]'))return;apptModal(byId('appointments',b.dataset.ap))});document.querySelectorAll('#main [data-in]').forEach(b=>b.onclick=e=>{e.stopPropagation();checkIn(byId('appointments',b.dataset.in))})};
+
+const TS={a:'',b:'',q:''};
+V.tickets=()=>{if(!TS.a){TS.a=iso(new Date(Date.now()-6*864e5));TS.b=today()}
+  const kw=TS.q.trim();const list=S.tickets.filter(t=>inRange(t,TS.a,TS.b)).filter(t=>!kw||t.no.includes(kw)||cust(t.customerId).name.includes(kw)||(cust(t.customerId).no||'').includes(kw)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  return head('美髮單','開單、加明細、結帳','<div class="tools" style="margin:0"><button class="btn" id="xT">匯出 Excel</button><button class="btn pri" id="newT">＋ 開美髮單</button></div>')+
+  '<div class="tools">'+range('tr',TS)+'<input class="grow" id="tq" placeholder="搜尋單號、客戶姓名或會員卡號" value="'+esc(TS.q)+'"></div>'+
+  '<div class="card"><p class="sub" style="margin:0 0 8px">共 '+list.length+' 張，合計 '+money(list.reduce((a,t)=>a+ticketTotal(t),0))+'</p>'+(list.length?'<table class="stack"><thead><tr><th>單號</th><th>日期</th><th>時段</th><th>客戶</th><th>設計師</th><th>付款</th><th class="num">金額</th></tr></thead><tbody>'+list.slice(0,300).map(t=>'<tr class="click" data-t="'+esc(t.id)+'"><td>'+esc(t.no)+(t.locked?' <span class="tag">已鎖定</span>':'')+'</td><td>'+roc(t.date)+' '+esc(t.time)+'</td><td>'+slot(t.time)+'</td><td>'+esc(cust(t.customerId).name)+'</td><td>'+esc(staffName(t.designer))+(t.appointed?' <span class="tag acc">指定</span>':'')+'</td><td>'+esc(t.pay)+'</td><td class="num">'+money(ticketTotal(t))+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">這段期間沒有單據</div>')+'</div>';};
+V.tickets.bind=()=>{bindRange('tr',TS,render);$('#tq').oninput=e=>{TS.q=e.target.value;render();const i=$('#tq');i.focus();i.setSelectionRange(i.value.length,i.value.length)};$('#newT').onclick=()=>ticketModal();$('#xT').onclick=()=>exportTickets()};
+
+function nextTicketNo(d){const p=d.replace(/-/g,'');const n=S.tickets.filter(t=>t.no.startsWith(p)).map(t=>+t.no.split('-')[1]||0);return p+'-'+String(Math.max(0,...n)+1).padStart(3,'0')}
+function ticketModal(t,pre,after){
+  const isNew=!t;const now=new Date();t=t?JSON.parse(JSON.stringify(t)):{...{date:today(),time:String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),customerId:'',designer:'',appointed:false,items:[],pay:'現金'},...(pre||{})};
+  const ro=false;const des=S.staff.filter(s=>s.active!==false&&s.role==='設計師'),all=S.staff.filter(s=>s.active!==false);
+  const itemOpts='<option value="">選擇項目…</option><optgroup label="服務">'+S.services.slice().sort((a,b)=>a.code.localeCompare(b.code)).map(s=>'<option value="'+esc(s.code)+'">'+esc(s.code+' '+s.name)+'</option>').join('')+'</optgroup><optgroup label="髮品／店販">'+S.products.map(p=>'<option value="'+esc(p.code)+'">'+esc(p.code+' '+p.name)+'</option>').join('')+'</optgroup>';
+  const asOpts='<option value="">—</option>'+all.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');
+  const custOpts='<option value="">（散客）</option>'+S.customers.slice().sort((a,b)=>a.no.localeCompare(b.no)).map(c=>'<option value="'+esc(c.id)+'"'+(c.id===t.customerId?' selected':'')+'>'+esc(c.no+' '+c.name+' '+c.phone)+'</option>').join('');
+  modal('<h3>'+(isNew?'開美髮單':'美髮單 '+esc(t.no))+'</h3><p class="sub">'+'工作日期、會員、設計師與明細'+'</p>'+
+  '<form class="form" id="tf"><label class="r"><span>工作日期</span><input type="date" name="date" value="'+esc(t.date)+'"></label><label class="r"><span>消費時間</span><input type="time" name="time" value="'+esc(t.time)+'"></label>'+
+  '<label class="full"><span>會員</span><select name="customerId">'+custOpts+'</select></label>'+
+  '<label class="r"><span>設計師（主要服務人員）</span><select name="designer">'+staffOpts(t.designer,'選擇服務人員')+'</select></label>'+
+  '<label><span>指定設計師</span><select name="appointed"><option value="1"'+(t.appointed?' selected':'')+'>指定</option><option value="0"'+(!t.appointed?' selected':'')+'>未指定</option></select></label></form>'+
+  '<h2>消費明細</h2><div class="scroll"><table class="lines"><thead><tr><th>消費項目</th><th>消費別</th><th style="width:110px">金額</th><th style="width:120px">助理／店販人</th><th></th></tr></thead><tbody id="ln"></tbody></table></div>'+(ro?'':'<button class="btn sm" id="addL" type="button">＋ 新增明細</button>')+
+  '<form class="form" id="pf"><label><span>付款方式</span><select name="pay"><option>現金</option><option>刷卡</option><option>行動支付</option></select></label></form>'+
+  '<div class="total"><span>應收合計 <span class="mut" id="slotTxt"></span></span><b id="tot">$0</b></div><div class="err"></div><div class="acts">'+(!isNew&&!ro?'<button class="btn warn" id="delT">刪除</button>':'')+(isNew?'':'<button class="btn" id="slipB">消費單</button>')+'<button class="btn" data-close>'+(ro?'關閉':'取消')+'</button>'+(ro?'':'<button class="btn pri" id="ok">儲存</button>')+'</div>',m=>{
+    const ln=m.querySelector('#ln'),pf=m.querySelector('#pf'),tf=m.querySelector('#tf');pf.pay.value=t.pay||'現金';
+    if(ro){[...tf.elements,...pf.elements].forEach(e=>e.disabled=true)}
+    const draw=()=>{ln.innerHTML=t.items.map((it,i)=>'<tr data-i="'+i+'"><td><select data-f="code"'+(ro?' disabled':'')+'>'+itemOpts+'</select></td><td><span class="tag">'+(it.kind==='prod'?(isPre(it.code)?'預收款':'店販'):'服務')+'</span></td><td><input data-f="amount" type="number" min="0" value="'+(+it.amount||0)+'"'+(ro?' disabled':'')+'></td><td><select data-f="assistant"'+(ro?' disabled':'')+'>'+asOpts+'</select></td><td>'+(ro?'':'<button class="btn sm" type="button" data-rm>✕</button>')+'</td></tr>').join('')||'<tr><td colspan="5" class="mut">尚無明細</td></tr>';
+      ln.querySelectorAll('tr[data-i]').forEach(tr=>{const it=t.items[+tr.dataset.i];tr.querySelector('[data-f=code]').value=it.code;tr.querySelector('[data-f=assistant]').value=it.assistant||''});sum()};
+    const sum=()=>{m.querySelector('#tot').textContent=money(t.items.reduce((a,i)=>a+(+i.amount||0),0));m.querySelector('#slotTxt').textContent='（'+slot(tf.time.value)+'）'};
+    ln.addEventListener('change',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const it=t.items[+tr.dataset.i];const f=e.target.dataset.f;
+      if(f==='code'){const x=findItem(e.target.value);it.code=e.target.value;it.name=x?x.name:'';it.kind=S.products.some(p=>p.code===it.code)?'prod':'svc';it.amount=x?x.price:0;draw()}else if(f==='amount'){it.amount=+e.target.value||0;sum()}else it.assistant=e.target.value});
+    ln.addEventListener('input',e=>{if(e.target.dataset.f==='amount'){t.items[+e.target.closest('tr').dataset.i].amount=+e.target.value||0;sum()}});
+    ln.addEventListener('click',e=>{if(e.target.dataset.rm!==undefined){t.items.splice(+e.target.closest('tr').dataset.i,1);draw()}});
+    m.querySelector('#addL')&&(m.querySelector('#addL').onclick=()=>{t.items.push({kind:'svc',code:'',name:'',amount:0,assistant:''});draw()});
+    tf.customerId.onchange=()=>{const c=byId('customers',tf.customerId.value);if(c&&c.designer&&!tf.designer.value){tf.designer.value=c.designer;tf.appointed.value='1'}};
+    tf.time.oninput=sum;draw();
+    m.querySelector('#slipB')&&(m.querySelector('#slipB').onclick=()=>slip(t));
+    m.querySelector('#delT')&&(m.querySelector('#delT').onclick=()=>confirmBox('刪除美髮單','確定刪除單號 '+t.no+'？刪除後會影響業績報表。',[{label:'刪除',cls:'warn',fn:()=>del('tickets',t.id)}]));
+    m.querySelector('#ok')&&(m.querySelector('#ok').onclick=async()=>{const err=m.querySelector('.err');
+      t.date=tf.date.value;t.time=tf.time.value;t.customerId=tf.customerId.value;t.designer=tf.designer.value;t.appointed=tf.appointed.value==='1';t.pay=pf.pay.value;t.slot=slot(t.time);
+      t.items=t.items.filter(i=>i.code);
+      if(!t.date||!t.time)return err.textContent='請填工作日期與消費時間';if(!t.designer)return err.textContent='請選擇設計師';if(!t.items.length)return err.textContent='請至少新增一筆明細';
+      if(isNew||!t.no)t.no=nextTicketNo(t.date);
+      delete t.cardNo;delete t.locked;await save('tickets',t);close();toast('已儲存 '+t.no);if(after)await after(t)});
+  });
+}
+function slip(t){const c=cust(t.customerId);const text=S.config.shop+'  消費單\n單號：'+t.no+'\n日期：'+roc(t.date)+' '+t.time+'（'+slot(t.time)+'）\n會員：'+(c.no?c.no+' ':'')+c.name+'\n設計師：'+staffName(t.designer)+(t.appointed?'（指定）':'')+'\n----------------------------\n'+(t.items||[]).map(i=>i.code+' '+i.name+'  '+money(i.amount)+(i.assistant?'  助理:'+staffName(i.assistant):'')).join('\n')+'\n----------------------------\n合計：'+money(ticketTotal(t))+'\n付款：'+t.pay;
+  modal('<h3>消費單</h3><p class="sub">客戶聯與店家留存聯內容相同</p><pre class="slip">'+esc(text)+'</pre><div class="acts"><button class="btn" id="cp">複製內容</button><button class="btn pri" data-close>關閉</button></div>',m=>m.querySelector('#cp').onclick=()=>navigator.clipboard.writeText(text).then(()=>toast('已複製'),()=>toast('無法複製')))}
+
+const CS={q:''};
+V.customers=()=>{const kw=CS.q.trim();const list=S.customers.filter(c=>!kw||c.name.includes(kw)||(c.phone||'').includes(kw)||(c.no||'').includes(kw)).sort((a,b)=>a.no.localeCompare(b.no));
+  return head('客戶資料','共 '+S.customers.length+' 位會員','<div class="tools" style="margin:0"><button class="btn" id="iC">匯入</button><button class="btn" id="xC">匯出 Excel</button><button class="btn pri" id="newC">＋ 新增客戶</button></div>')+'<div class="tools"><input class="grow" id="cq" placeholder="輸入姓名任一字、電話或會員卡號搜尋" value="'+esc(kw)+'"></div>'+
+  '<div class="card">'+(list.length?'<table class="stack"><thead><tr><th>會員卡號</th><th>姓名</th><th>行動電話</th><th>指定設計師</th><th>上次來店</th><th class="num">來店次數</th><th class="num">累計消費</th></tr></thead><tbody>'+list.map(c=>{const s=custStats(c.id);return'<tr class="click" data-c="'+esc(c.id)+'"><td>'+esc(c.no)+'</td><td>'+esc(c.name)+'</td><td>'+esc(c.phone)+'</td><td>'+esc(staffName(c.designer))+'</td><td>'+(s.last?roc(s.last)+' <span class="mut">('+daysAgo(s.last)+'天)</span>':'<span class="mut">—</span>')+'</td><td class="num">'+s.ts.length+'</td><td class="num">'+money(s.sum)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">'+(kw?'找不到符合的客戶':'還沒有客戶，按「新增客戶」開始')+'</div>')+'</div>'};
+V.customers.bind=()=>{$('#cq').oninput=e=>{CS.q=e.target.value;render();const i=$('#cq');i.focus();i.setSelectionRange(i.value.length,i.value.length)};$('#newC').onclick=()=>custForm();$('#xC').onclick=exportCustomers;$('#iC').onclick=importModal};
+function nextNo(list,len){const n=list.map(x=>parseInt(String(x.no).replace(/\D/g,''),10)||0);return String(Math.max(0,...n)+1).padStart(len,'0')}
+function custForm(c){const isNew=!c;c=c||{no:nextNo(S.customers,6),created:today()};
+  formModal(isNew?'新增客戶':'修改客戶資料','會員卡號 6 碼、行動電話不可重複；標 * 為必填',[{k:'no',label:'會員卡號',req:1},{k:'name',label:'姓名',req:1},{k:'phone',label:'行動電話',req:1,type:'tel'},{k:'gender',label:'性別',type:'select',opts:['女','男','其他']},{k:'birthday',label:'生日',type:'date'},{k:'designer',label:'指定設計師',type:'select',opts:[['','—']].concat(S.staff.filter(s=>s.role==='設計師'&&s.active!==false).map(s=>[s.id,s.name]))},{k:'source',label:'客戶來源',type:'select',opts:['','路過','朋友介紹','Google','Instagram','LINE','其他']},{k:'email',label:'Email',type:'email'},{k:'address',label:'地址',full:1},{k:'note',label:'髮質／過敏／喜好備註',type:'textarea',full:1}],c,async o=>{
+    if(!/^\d{6}$/.test(o.no))return'會員卡號需為 6 碼數字';if(S.customers.some(x=>x.no===o.no&&x.id!==o.id))return'會員卡號重複';
+    if(!/^09\d{8}$/.test(o.phone.replace(/\D/g,'')))return'行動電話格式應為 09 開頭 10 碼';o.phone=o.phone.replace(/\D/g,'');if(S.customers.some(x=>x.phone===o.phone&&x.id!==o.id))return'行動電話已被其他客戶使用';
+    await save('customers',o);toast('已儲存 '+o.name)})}
+function custView(id){const c=byId('customers',id);if(!c)return;const st={a:iso(new Date(Date.now()-365*864e5)),b:today()};
+  const body=()=>{const s=custStats(id);const ts=s.ts.filter(t=>inRange(t,st.a,st.b));
+    return'<h3>'+esc(c.name)+' <span class="tag">'+esc(c.no)+'</span></h3><p class="sub">'+esc(c.phone)+(c.birthday?'・生日 '+roc(c.birthday):'')+(c.designer?'・指定 '+esc(staffName(c.designer)):'')+(c.source?'・來源 '+esc(c.source):'')+'</p>'+(c.note?'<div class="note" style="margin:10px 0">'+esc(c.note)+'</div>':'')+
+    '<div class="kpis" style="margin:14px 0"><div class="kpi"><span>來店次數</span><b>'+s.ts.length+'</b></div><div class="kpi"><span>累計消費</span><b>'+money(s.sum)+'</b></div><div class="kpi"><span>上次來店</span><b>'+(s.last?daysAgo(s.last)+' 天前':'—')+'</b></div><div class="kpi"><span>平均每次</span><b>'+money(s.ts.length?s.sum/s.ts.length:0)+'</b></div></div>'+
+    (()=>{const ap=S.appointments.filter(x=>x.customerId===id);const up=ap.filter(x=>x.date>=today()&&x.status==='已預約').sort((x,y)=>(x.date+x.start).localeCompare(y.date+y.start));const miss=ap.filter(x=>x.status==='未到').length;return(up.length?'<p><b>即將到來的預約：</b>'+up.map(x=>esc(mdw(x.date)+' '+x.start+' '+(staffName(x.designer)||'不指定')+(apSvc(x).length?'（'+apSvc(x).join('、')+'）':''))).join('；')+'</p>':'')+(ap.length?'<p class="mut">歷來預約 '+ap.length+' 次'+(miss?'，<b style="color:var(--bad)">未到 '+miss+' 次</b>':'，沒有爽約紀錄')+'</p>':'')})()+
+    '<h2>消費記錄</h2><div class="tools">'+range('cr',st)+'</div>'+(ts.length?'<div class="scroll"><table><thead><tr><th>日期</th><th>單號</th><th>設計師</th><th>項目</th><th class="num">金額</th></tr></thead><tbody>'+ts.map(t=>'<tr><td>'+roc(t.date)+'</td><td>'+esc(t.no)+'</td><td>'+esc(staffName(t.designer))+'</td><td>'+esc((t.items||[]).map(i=>i.name).join('、'))+'</td><td class="num">'+money(ticketTotal(t))+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">這段期間沒有消費</div>')+
+    '<div class="acts"><button class="btn warn" id="dC">刪除客戶</button><button class="btn" id="eC">修改資料</button><button class="btn" id="bC">幫他預約</button><button class="btn pri" id="tC">為此客戶開單</button></div>'};
+  const mount=m=>{bindRange('cr',st,()=>{m.innerHTML=body();mount(m)});m.querySelector('#eC').onclick=()=>custForm(c);m.querySelector('#bC').onclick=()=>{close();apptModal(null,{customerId:id,designer:c.designer||'',date:BK.date&&BK.date>today()?BK.date:today()})};m.querySelector('#tC').onclick=()=>{close();ticketModal();const f=$('#tf');f.customerId.value=id;f.customerId.onchange()};
+    m.querySelector('#dC').onclick=()=>{const n=S.tickets.filter(t=>t.customerId===id).length;confirmBox('刪除客戶','確定刪除 '+c.name+'？'+(n?'此客戶有 '+n+' 張消費紀錄，刪除後這些單據會顯示為散客。':''),[{label:'刪除',cls:'warn',fn:()=>del('customers',id)}])}};
+  modal(body(),mount)}
+
+const SF={showOff:false};
+V.staff=()=>{const list=S.staff.filter(s=>SF.showOff?s.active===false:s.active!==false).sort((a,b)=>a.no.localeCompare(b.no));
+  return head('員工管理','員工編號 6 碼（前兩碼可為英文，如 A00001）','<button class="btn pri" id="newS">＋ 新增員工</button>')+'<div class="tools"><button class="btn'+(SF.showOff?'':' pri')+'" id="sOn">在職</button><button class="btn'+(SF.showOff?' pri':'')+'" id="sOff">離職檔（'+S.staff.filter(s=>s.active===false).length+'）</button></div>'+
+  '<div class="card">'+(list.length?'<table class="stack"><thead><tr><th>員工編號</th><th>姓名</th><th>職稱</th><th>電話</th><th>到職日</th><th class="num">服務抽成</th><th>預約行程表</th><th></th></tr></thead><tbody>'+list.map(s=>'<tr><td>'+esc(s.no)+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.role)+'</td><td>'+esc(s.phone)+'</td><td>'+roc(s.hired)+'</td><td class="num">'+(+s.rate||0)+'%</td><td>'+(s.active===false?'<span class="mut">—</span>':schedOn(s)?'顯示':'<span class="mut">不顯示</span>')+'</td><td>'+(s.active===false?'<button class="btn sm" data-rs="'+esc(s.id)+'">恢復</button>':'<button class="btn sm" data-s="'+esc(s.id)+'">修改</button> <button class="btn sm warn" data-ds="'+esc(s.id)+'">刪除</button>')+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">'+(SF.showOff?'離職檔是空的':'還沒有員工')+'</div>')+'</div>'};
+V.staff.bind=()=>{$('#newS').onclick=()=>staffForm();$('#sOn').onclick=()=>{SF.showOff=false;render()};$('#sOff').onclick=()=>{SF.showOff=true;render()};
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>staffForm(byId('staff',b.dataset.s)));
+  document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>save('staff',{...byId('staff',b.dataset.rs),active:true}).then(()=>toast('已恢復')));
+  document.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{const s=byId('staff',b.dataset.ds);confirmBox('刪除員工 '+s.name,'刪除前請先確認薪資已計算並發放，否則會影響薪資計算與業績查詢。「轉入離職檔」日後可恢復；「永久刪除」無法復原。',[{label:'永久刪除',cls:'warn',fn:()=>del('staff',s.id)},{label:'轉入離職檔',cls:'pri',fn:()=>save('staff',{...s,active:false})}])})};
+function staffForm(s){const isNew=!s;s=s||{role:'設計師',rate:40,hired:today(),active:true};s={...s,sched:schedOn({...s,active:true})?'1':'0'};
+  formModal(isNew?'新增員工':'修改員工','黃底欄位為必填；人員每月有異動時，在這裡新增或轉入離職檔即可',[{k:'no',label:'員工編號',req:1,ph:'A00001'},{k:'name',label:'姓名',req:1},{k:'role',label:'職稱',type:'select',opts:['設計師','助理','櫃台','店長']},{k:'phone',label:'電話',type:'tel'},{k:'hired',label:'到職日',type:'date'},{k:'rate',label:'服務抽成 %（扣材料成本後）',type:'number'},{k:'sched',label:'顯示在預約行程表',type:'select',opts:[['1','顯示'],['0','不顯示']]},{k:'note',label:'備註',full:1}],s,async o=>{
+    o.sched=o.sched==='1';o.no=o.no.toUpperCase();if(!/^[A-Z0-9]{2}\d{4}$/.test(o.no))return'員工編號需 6 碼，前兩碼可為英文';if(S.staff.some(x=>x.no===o.no&&x.id!==o.id))return'員工編號重複';await save('staff',o)})}
+
+V.services=()=>{const list=S.services.slice().sort((a,b)=>a.code.localeCompare(b.code));
+  return head('消費項目','編號 3 碼：1 洗髮、2 剪髮、3 燙髮、5 造型、6 護髮、7 染髮、9 美容（4、8 保留）','<button class="btn pri" id="newV">＋ 新增項目</button>')+
+  '<div class="card">'+(list.length?'<table class="stack"><thead><tr><th>編號</th><th>分類</th><th>名稱</th><th class="num">價格</th><th class="num">材料成本</th><th class="num">助理獎金</th><th class="num">預設時間</th><th></th></tr></thead><tbody>'+list.map(v=>'<tr><td>'+esc(v.code)+'</td><td>'+(CAT[v.code[0]]||'')+'</td><td>'+esc(v.name)+'</td><td class="num">'+money(v.price)+'</td><td class="num">'+money(v.material)+'</td><td class="num">'+money(v.asstBonus)+'</td><td class="num">'+svcMin(v)+' 分</td><td><button class="btn sm" data-v="'+esc(v.id)+'">修改</button> <button class="btn sm warn" data-dv="'+esc(v.id)+'">刪除</button></td></tr>').join('')+'</tbody></table>':'<div class="empty">還沒有消費項目</div>')+'</div>'};
+V.services.bind=()=>{$('#newV').onclick=()=>svcForm();document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>svcForm(byId('services',b.dataset.v)));
+  document.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>{const v=byId('services',b.dataset.dv);confirmBox('刪除項目','確定刪除 '+v.code+' '+v.name+'？',[{label:'刪除',cls:'warn',fn:()=>del('services',v.id)}])})};
+function svcForm(v){v=v||{price:0,material:0,asstBonus:0};
+  formModal(v.id?'修改消費項目':'新增消費項目','材料成本會在計算設計師抽成時先扣除',[{k:'code',label:'消費編號（3 碼）',req:1},{k:'name',label:'名稱',req:1},{k:'price',label:'價格',type:'number',req:1},{k:'material',label:'扣材料成本',type:'number'},{k:'asstBonus',label:'助理獎金（每次）',type:'number'},{k:'minutes',label:'預設服務時間（分鐘，預約時自動帶入）',type:'number',def:v.code?svcMin(v):60}],v,async o=>{
+    if(!/^\d{3}$/.test(o.code))return'消費編號需為 3 碼數字';if('48'.includes(o.code[0]))return'4、8 開頭為系統保留';if(S.services.some(x=>x.code===o.code&&x.id!==o.id))return'消費編號重複';await save('services',o)})}
+
+V.products=()=>{const list=S.products.slice().sort((a,b)=>a.code.localeCompare(b.code));
+  return head('髮品資料','店販抽成＝售價−進價；Z 開頭為預收款產品（如洗髮卷），不計業績與抽成，只發獎金','<button class="btn pri" id="newP">＋ 新增髮品</button>')+
+  '<div class="card">'+(list.length?'<table class="stack"><thead><tr><th>產品編號</th><th>名稱</th><th>類型</th><th class="num">售價</th><th class="num">進價</th><th class="num">抽成</th><th class="num">獎金</th><th></th></tr></thead><tbody>'+list.map(p=>'<tr><td>'+esc(p.code)+'</td><td>'+esc(p.name)+'</td><td>'+(isPre(p.code)?'<span class="tag acc">預收款</span>':'<span class="tag">店販</span>')+'</td><td class="num">'+money(p.price)+'</td><td class="num">'+money(p.cost)+'</td><td class="num">'+(isPre(p.code)?'—':money(p.price-p.cost))+'</td><td class="num">'+money(p.bonus)+'</td><td><button class="btn sm" data-p="'+esc(p.id)+'">修改</button> <button class="btn sm warn" data-dp="'+esc(p.id)+'">刪除</button></td></tr>').join('')+'</tbody></table>':'<div class="empty">還沒有髮品</div>')+'</div>'};
+V.products.bind=()=>{$('#newP').onclick=()=>prodForm();document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>prodForm(byId('products',b.dataset.p)));
+  document.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>{const p=byId('products',b.dataset.dp);confirmBox('刪除髮品','確定刪除 '+p.code+' '+p.name+'？',[{label:'刪除',cls:'warn',fn:()=>del('products',p.id)}])})};
+function prodForm(p){p=p||{price:0,cost:0,bonus:0};
+  formModal(p.id?'修改髮品':'新增髮品','產品編號最多 10 碼、首碼為英文（Z 開頭＝預收款）',[{k:'code',label:'產品編號',req:1,ph:'A01'},{k:'name',label:'名稱',req:1},{k:'price',label:'售價',type:'number',req:1},{k:'cost',label:'進價',type:'number'},{k:'bonus',label:'獎金',type:'number'}],p,async o=>{
+    o.code=o.code.toUpperCase();if(!/^[A-Z][A-Z0-9]{0,9}$/.test(o.code))return'產品編號最多 10 碼，首碼需為英文';if(S.products.some(x=>x.code===o.code&&x.id!==o.id))return'產品編號重複';await save('products',o)})}
+
+const RS={a:'',b:'',tab:'ov'};
+const CATS=['洗髮','剪髮','燙髮','造型','護髮','染髮','美容','店販','預收款'];
+const catOf=i=>i.kind==='prod'?(isPre(i.code)?'預收款':'店販'):(CAT[String(i.code)[0]]||'其他');
+const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
+const addD=(s,n)=>{const d=new Date(s);d.setDate(d.getDate()+n);return iso(d)};
+const spanD=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5)+1;
+const median=a=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const AGE=b=>{if(!b)return'未填';const a=(new Date(today())-new Date(b))/31557600000;return a<25?'25 歲以下':a<35?'25–34 歲':a<45?'35–44 歲':a<55?'45–54 歲':'55 歲以上'};
+
+/* 圖表元件：數字一律直接標示，滑過有提示 */
+function hbars(rows,o={}){const mx=Math.max(1,...rows.map(r=>r.v));const f=o.fmt||money;
+  if(!rows.length)return'<div class="empty">此區間沒有資料</div>';
+  return'<div class="hb">'+rows.map(r=>'<div class="hr" tabindex="0" data-tip="'+esc(r.tip||(r.l+'\n'+f(r.v)))+'"><span class="hl">'+esc(r.l)+'</span><span class="ht"><i style="width:'+Math.max(r.v>0?1.5:0,r.v/mx*100).toFixed(1)+'%"></i></span><span class="hv">'+esc(f(r.v))+(r.s!=null?'<small>'+esc(r.s)+'</small>':'')+'</span></div>').join('')+'</div>'}
+function kpi(l,v,cur,prev,o={}){let d='';if(prev!=null&&isFinite(prev)){if(prev===0)d=cur>0?'<em class="up">新增</em>':'';else{const c=(cur-prev)/Math.abs(prev)*100;const good=o.inverse?c<0:c>0;d=Math.abs(c)<.5?'<em>持平</em>':'<em class="'+(good?'up':'dn')+'">'+(c>0?'▲ ':'▼ ')+Math.abs(c).toFixed(1)+'%</em>'}}
+  return'<div class="kpi'+(o.dark?' dark':'')+'"><span>'+l+'</span><b>'+v+'</b>'+(d?'<small>比前期 '+d+'</small>':'<small>'+(o.note||'&nbsp;')+'</small>')+'</div>'}
+function heat(rows,cols,get,o={}){const vals=[];rows.forEach(r=>cols.forEach(c=>vals.push(get(r,c))));const mx=Math.max(1,...vals);
+  return'<div class="scroll"><table class="heat"><thead><tr><th>'+esc(o.corner||'')+'</th>'+cols.map(c=>'<th class="num">'+esc(c)+'</th>').join('')+(o.total?'<th class="num">合計</th>':'')+'</tr></thead><tbody>'+rows.map(r=>{let t=0;return'<tr><td>'+esc(o.rl?o.rl(r):r)+'</td>'+cols.map(c=>{const v=get(r,c);t+=v;const a=v/mx;return'<td class="num" style="background:color-mix(in srgb,var(--acc) '+(a*42).toFixed(0)+'%,transparent)" data-tip="'+esc((o.rl?o.rl(r):r)+'・'+c+'\n'+(o.fmt||money)(v))+'">'+(v?(o.fmt||money)(v):'<span class="mut">–</span>')+'</td>'}).join('')+(o.total?'<td class="num"><b>'+(o.fmt||money)(t)+'</b></td>':'')+'</tr>'}).join('')+'</tbody></table></div>'}
+function seg(t){return'<div class="tabs" role="tablist">'+[['ov','營運總覽'],['ds','設計師分析'],['sv','服務項目分析'],['cu','顧客分析']].map(([k,l])=>'<button role="tab" class="tab'+(t===k?' on':'')+'" aria-selected="'+(t===k)+'" data-tab="'+k+'">'+l+'</button>').join('')+'</div>'}
+
+/* 計算 */
+function firstVisits(){const f={};S.tickets.forEach(t=>{if(t.customerId&&(!f[t.customerId]||t.date<f[t.customerId]))f[t.customerId]=t.date});return f}
+function period(a,b,FV){const ts=ticketsIn(a,b);const rev=ts.reduce((x,t)=>x+ticketRevenue(t),0);const cs=new Set(ts.filter(t=>t.customerId).map(t=>t.customerId));const mem=ts.filter(t=>t.customerId);
+  const prod=ts.reduce((x,t)=>x+(t.items||[]).filter(i=>i.kind==='prod'&&!isPre(i.code)).reduce((y,i)=>y+(+i.amount||0),0),0);
+  return{ts,rev,n:ts.length,avg:ts.length?rev/ts.length:0,cust:cs.size,cs,per:cs.size?mem.reduce((x,t)=>x+ticketRevenue(t),0)/cs.size:0,newC:[...cs].filter(c=>FV[c]>=a&&FV[c]<=b).length,prod,appt:ts.length?pct(ts.filter(t=>t.appointed).length,ts.length):0,walkin:pct(ts.length-mem.length,ts.length)}}
+function buckets(a,b,force){const n=spanD(a,b);const out=[];if(!force&&n<=62){for(let d=a;d<=b;d=addD(d,1))out.push({k:d,a:d,b:d,l:d.slice(5).replace('-','/')})}
+  else if(force==='w'||n<=210){let d=a;while(d<=b){const e=addD(d,6)>b?b:addD(d,6);out.push({k:d,a:d,b:e,l:d.slice(5).replace('-','/')+'週'});d=addD(e,1)}}
+  else{let d=a;while(d<=b){const y=+d.slice(0,4),m=+d.slice(5,7);const e0=iso(new Date(y,m,0));const e=e0>b?b:e0;out.push({k:d,a:d,b:e,l:(y-1911)+'/'+String(m).padStart(2,'0')});d=addD(e,1)}}return out}
+function custTable(b){const from=addD(b,-364),FV=firstVisits();const by={};S.tickets.filter(t=>t.customerId&&t.date<=b).forEach(t=>(by[t.customerId]=by[t.customerId]||[]).push(t));
+  const rows=[];for(const c of S.customers){const all=(by[c.id]||[]).sort((x,y)=>x.date.localeCompare(y.date));if(!all.length)continue;const y=all.filter(t=>t.date>=from);
+    const last=all[all.length-1].date,R=spanD(last,b)-1,gaps=[];for(let i=1;i<all.length;i++){const g=spanD(all[i-1].date,all[i].date)-1;if(g>0)gaps.push(g)}
+    const cat={};y.forEach(t=>(t.items||[]).forEach(i=>{const k=catOf(i);if(k!=='洗髮'&&k!=='預收款')cat[k]=(cat[k]||0)+(+i.amount||0)}));const fav=Object.entries(cat).sort((p,q)=>q[1]-p[1]);
+    const dc={};y.forEach(t=>dc[t.designer]=(dc[t.designer]||0)+1);const md=Object.entries(dc).sort((p,q)=>q[1]-p[1])[0];
+    const M=y.reduce((s,t)=>s+ticketTotal(t),0),gap=gaps.length?Math.round(median(gaps)):null;
+    rows.push({c,first:FV[c.id],last,R,F:y.length,M,avg:y.length?M/y.length:0,gap,next:gap?addD(last,gap):'',fav:fav[0]?fav[0][0]:'',cats:Object.keys(cat),designer:md?md[0]:''})}
+  const Ms=rows.map(r=>r.M).sort((x,y)=>x-y),p75=Ms[Math.floor(Ms.length*.75)]||0;
+  rows.forEach(r=>{r.seg=spanD(r.first,b)<=60?'新客':r.R>180?'沉睡客':r.R>90?'流失風險':(r.F>=6&&r.M>=p75)?'VIP 貴賓':r.F>=4?'忠誠常客':'一般客';r.overdue=r.gap&&r.R>r.gap*1.2&&r.R<=180});
+  return{rows,p75}}
+const SEGS=[['VIP 貴賓','近 90 天有來、12 個月來店 ≥ 6 次且消費在前 25%','生日禮與優先預約、新服務先試做、專屬回饋，維持尊榮感'],
+ ['忠誠常客','近 90 天有來、12 個月來店 ≥ 4 次','固定回店週期提醒、轉介紹獎勵、搭配護髮或套餐提高客單'],
+ ['一般客','近 90 天有來、來店次數較少','依常做項目提醒回店週期、交叉推薦護髮／染髮、集點拉高頻率'],
+ ['新客','首次來店在 60 天內','7 天內關懷訊息、第二次來店優惠、由同一位設計師接手建立熟悉感'],
+ ['流失風險','91–180 天未回店','設計師親自傳訊邀約、限時回店優惠、了解是否有不滿意'],
+ ['沉睡客','超過 180 天未回店','較大力度的喚回券；連續兩次無回應可降低聯繫頻率']];
+
+V.reports=()=>{if(!RS.a){RS.a=addD(today(),-29);RS.b=today()}
+  const n=spanD(RS.a,RS.b),pa=addD(RS.a,-n),pb=addD(RS.a,-1);const FV=firstVisits();const C=period(RS.a,RS.b,FV),Pv=period(pa,pb,FV);
+  let body='';
+  if(RS.tab==='ov'){
+    const bk=buckets(RS.a,RS.b).map(k=>{const ts=C.ts.filter(t=>t.date>=k.a&&t.date<=k.b);return{...k,v:ts.reduce((x,t)=>x+ticketRevenue(t),0),n:ts.length}});
+    const wd=['日','一','二','三','四','五','六'].map((l,i)=>{let days=0;for(let d=RS.a;d<=RS.b;d=addD(d,1))if(new Date(d).getDay()===i)days++;const ts=C.ts.filter(t=>new Date(t.date).getDay()===i);const v=ts.reduce((x,t)=>x+ticketRevenue(t),0);return{l:'週'+l,v:days?v/days:0,s:(days?(ts.length/days).toFixed(1):0)+' 單/日',tip:'週'+l+'（共 '+days+' 天）\n平均每日 '+money(days?v/days:0)+'\n區間合計 '+money(v)+'・'+ts.length+' 單'}});
+    const sl=['早場','午場','晚場'].map(k=>{const ts=C.ts.filter(t=>slot(t.time)===k);const v=ts.reduce((x,t)=>x+ticketRevenue(t),0);return{l:k,v,s:ts.length+' 單・'+pct(v,C.rev)+'%',tip:k+'（早場 12 點前、午場 12–17 點、晚場 17 點後）\n'+money(v)+'・'+ts.length+' 單'}});
+    const pay={};C.ts.forEach(t=>pay[t.pay]=(pay[t.pay]||0)+ticketTotal(t));const ptot=Object.values(pay).reduce((a,b)=>a+b,0);
+    body='<div class="kpis">'+kpi('店內收入',money(C.rev),C.rev,Pv.rev,{dark:1})+kpi('單數',C.n+' 張',C.n,Pv.n)+kpi('客單價',money(C.avg),C.avg,Pv.avg)+kpi('來店顧客',C.cust+' 位',C.cust,Pv.cust)+kpi('新客',C.newC+' 位',C.newC,Pv.newC)+kpi('店販收入',money(C.prod),C.prod,Pv.prod)+kpi('指定率',C.appt+'%',C.appt,Pv.appt)+kpi('散客單占比',C.walkin+'%',C.walkin,Pv.walkin,{inverse:1})+'</div>'+
+    '<div class="card"><div class="ch"><h2>營收走勢</h2><span class="mut">'+(bk.length&&bk[0].a!==bk[0].b?(spanD(RS.a,RS.b)>210?'每月':'每週')+'合計':'每日')+'・滑過長條看單數</span></div><div class="fig" id="trend" data-b="'+esc(JSON.stringify(bk.map(k=>[k.l,k.v,k.n,k.a,k.b])))+'"></div></div>'+
+    '<div class="grid3" style="margin-top:18px"><div class="card"><h2>星期別平均每日營收</h2>'+hbars(wd)+'</div><div class="card"><h2>來店時段</h2>'+hbars(sl)+'</div><div class="card"><h2>付款方式</h2>'+hbars(Object.entries(pay).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({l:k,v,s:pct(v,ptot)+'%'})))+'</div></div>';
+  }
+  if(RS.tab==='ds'){
+    const P=perf(RS.a,RS.b);const ds=S.staff.filter(s=>s.role==='設計師'||C.ts.some(t=>t.designer===s.id));
+    const D=ds.map(s=>{const ts=C.ts.filter(t=>t.designer===s.id);const rev=ts.reduce((x,t)=>x+ticketRevenue(t),0);const cs=new Set(ts.filter(t=>t.customerId).map(t=>t.customerId));const pr=P.find(x=>x.s.id===s.id)||{};
+      return{s,ts,rev,n:ts.length,avg:ts.length?rev/ts.length:0,cust:cs.size,newC:ts.filter(t=>t.customerId&&FV[t.customerId]===t.date).length,appt:pct(ts.filter(t=>t.appointed).length,ts.length),attach:pct(ts.filter(t=>(t.items||[]).some(i=>i.kind==='prod'&&!isPre(i.code))).length,ts.length),
+        repeat:pct([...cs].filter(c=>S.tickets.filter(t=>t.customerId===c&&t.designer===s.id&&t.date<=RS.b).length>=2).length,cs.size),pay:(pr.svcComm||0)+(pr.prodComm||0)+(pr.bonus||0)}}).sort((a,b)=>b.rev-a.rev);
+    const tot=D.reduce((a,x)=>a+x.rev,0);const cols=CATS.filter(k=>C.ts.some(t=>(t.items||[]).some(i=>catOf(i)===k)));
+    body='<div class="grid2"><div class="card"><h2>設計師營業金額</h2><p class="sub cap">該設計師單據的店內收入（服務＋店販，不含預收款）</p>'+hbars(D.map(x=>({l:x.s.name,v:x.rev,s:pct(x.rev,tot)+'%',tip:x.s.name+'\n營業金額 '+money(x.rev)+'（占 '+pct(x.rev,tot)+'%）\n'+x.n+' 單・客單價 '+money(x.avg)})))+'</div>'+
+    '<div class="card"><h2>客單價比較</h2><p class="sub cap">每張單平均金額</p>'+hbars(D.map(x=>({l:x.s.name,v:x.avg,s:x.n+' 單'})))+'</div></div>'+
+    '<div class="card" style="margin-top:18px"><h2>設計師經營指標</h2><div class="scroll"><table><thead><tr><th>設計師</th><th class="num">營業金額</th><th class="num">單數</th><th class="num">客單價</th><th class="num">服務顧客</th><th class="num">新客</th><th class="num">指定率</th><th class="num">回頭客比例</th><th class="num">店販附加率</th><th class="num">應付抽成＋獎金</th></tr></thead><tbody>'+D.map(x=>'<tr><td>'+esc(x.s.name)+'</td><td class="num"><b>'+money(x.rev)+'</b></td><td class="num">'+x.n+'</td><td class="num">'+money(x.avg)+'</td><td class="num">'+x.cust+'</td><td class="num">'+x.newC+'</td><td class="num">'+x.appt+'%</td><td class="num">'+x.repeat+'%</td><td class="num">'+x.attach+'%</td><td class="num">'+money(x.pay)+'</td></tr>').join('')+'</tbody></table></div>'+
+    '<p class="sub cap">回頭客比例＝本期服務的顧客中，找同一位設計師 2 次以上的比例；店販附加率＝有買店販商品的單數比例。</p></div>'+
+    '<div class="card" style="margin-top:18px"><h2>設計師 × 服務類別營業金額</h2><p class="sub cap">顏色越深金額越高，看每位設計師的強項</p>'+heat(D,cols,(x,c)=>x.ts.reduce((a,t)=>a+(t.items||[]).filter(i=>catOf(i)===c).reduce((y,i)=>y+(+i.amount||0),0),0),{corner:'設計師',rl:x=>x.s.name,total:1})+'</div>'+
+    '<div class="card" style="margin-top:18px"><h2>員工抽成明細</h2>'+perfTable(P)+'</div>';
+  }
+  if(RS.tab==='sv'){
+    const cat={},cnt={},items={},combo={};C.ts.forEach(t=>{const ks=new Set();(t.items||[]).forEach(i=>{const k=catOf(i),v=+i.amount||0;cat[k]=(cat[k]||0)+v;cnt[k]=(cnt[k]||0)+1;const key=i.code+' '+i.name;items[key]=items[key]||{v:0,n:0,k};items[key].v+=v;items[key].n++;if(k!=='洗髮'&&k!=='店販'&&k!=='預收款')ks.add(k)});if(ks.size>=2){const key=[...ks].sort((a,b)=>CATS.indexOf(a)-CATS.indexOf(b)).join('＋');combo[key]=(combo[key]||0)+1}});
+    const ctot=Object.values(cat).reduce((a,b)=>a+b,0);const it=Object.entries(items).sort((a,b)=>b[1].v-a[1].v);const itot=it.reduce((a,x)=>a+x[1].v,0);
+    const cc=CATS.filter(k=>cat[k]);const pcat={};Pv.ts.forEach(t=>(t.items||[]).forEach(i=>{const k=catOf(i);pcat[k]=(pcat[k]||0)+(+i.amount||0)}));
+    const mon=buckets(RS.a,RS.b,spanD(RS.a,RS.b)<=210?'w':'');
+    body='<div class="grid2"><div class="card"><h2>服務類別營業金額</h2><p class="sub cap">金額與占比；滑過看次數與平均單價</p>'+hbars(cc.sort((a,b)=>cat[b]-cat[a]).map(k=>({l:k,v:cat[k],s:pct(cat[k],ctot)+'%',tip:k+'\n'+money(cat[k])+'（占 '+pct(cat[k],ctot)+'%）\n'+cnt[k]+' 次・平均 '+money(cat[k]/cnt[k])+'\n前期 '+money(pcat[k]||0)})))+'</div>'+
+    '<div class="card"><h2>類別成長（與前期比）</h2><div class="scroll"><table><thead><tr><th>類別</th><th class="num">本期</th><th class="num">前期</th><th class="num">變化</th><th class="num">次數</th><th class="num">平均單價</th></tr></thead><tbody>'+cc.map(k=>{const p=pcat[k]||0,c=p?(cat[k]-p)/p*100:null;return'<tr><td>'+k+'</td><td class="num">'+money(cat[k])+'</td><td class="num">'+money(p)+'</td><td class="num">'+(c==null?'—':'<span class="'+(c>=0?'up':'dn')+'">'+(c>=0?'▲ ':'▼ ')+Math.abs(c).toFixed(1)+'%</span>')+'</td><td class="num">'+cnt[k]+'</td><td class="num">'+money(cat[k]/cnt[k])+'</td></tr>'}).join('')+'</tbody></table></div></div></div>'+
+    '<div class="card" style="margin-top:18px"><h2>類別營收走勢</h2><p class="sub cap">'+(spanD(RS.a,RS.b)<=210?'依週':'依月')+'加總，顏色越深金額越高；看哪些類別在成長</p>'+heat(cc,mon.map(m=>m.l),(k,l)=>{const m=mon.find(x=>x.l===l);return C.ts.filter(t=>t.date>=m.a&&t.date<=m.b).reduce((a,t)=>a+(t.items||[]).filter(i=>catOf(i)===k).reduce((y,i)=>y+(+i.amount||0),0),0)},{corner:'類別',total:1})+'</div>'+
+    '<div class="grid2" style="margin-top:18px"><div class="card"><h2>熱門項目 Top 10</h2><div class="scroll"><table><thead><tr><th>項目</th><th>類別</th><th class="num">次數</th><th class="num">營業金額</th><th class="num">占比</th></tr></thead><tbody>'+it.slice(0,10).map(([k,x])=>'<tr><td>'+esc(k)+'</td><td>'+x.k+'</td><td class="num">'+x.n+'</td><td class="num">'+money(x.v)+'</td><td class="num">'+pct(x.v,itot)+'%</td></tr>').join('')+'</tbody></table></div></div>'+
+    '<div class="card"><h2>常見服務組合</h2><p class="sub cap">同一張單做了兩種以上主要服務（不含洗髮）的次數，可設計成套餐</p>'+hbars(Object.entries(combo).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>({l:k,v,s:pct(v,C.n)+'% 的單'})),{fmt:v=>v+' 次'})+'</div></div>';
+  }
+  if(RS.tab==='cu'){
+    const {rows}=custTable(RS.b);const act=rows.filter(r=>r.R<=90);const back=[...Pv.cs].filter(c=>C.cs.has(c)).length;
+    const allGaps=rows.filter(r=>r.gap).map(r=>r.gap);
+    const segs=SEGS.map(([k,rule,act])=>{const rs=rows.filter(r=>r.seg===k);return{k,rule,act,n:rs.length,M:rs.length?rs.reduce((a,r)=>a+r.M,0)/rs.length:0,F:rs.length?rs.reduce((a,r)=>a+r.F,0)/rs.length:0,R:rs.length?rs.reduce((a,r)=>a+r.R,0)/rs.length:0}});
+    const mb=[['2,000 以下',0,2000],['2,000–5,000',2000,5000],['5,000–10,000',5000,10000],['10,000–20,000',10000,20000],['20,000 以上',20000,1e12]].map(([l,a,b])=>{const rs=rows.filter(r=>r.F&&r.M>=a&&r.M<b);return{l,v:rs.length,s:pct(rs.length,rows.filter(r=>r.F).length)+'%',tip:'12 個月消費 '+l+'\n'+rs.length+' 位・合計 '+money(rs.reduce((x,r)=>x+r.M,0))}});
+    const fb=[['1 次',1,1],['2–3 次',2,3],['4–6 次',4,6],['7–12 次',7,12],['13 次以上',13,999]].map(([l,a,b])=>{const rs=rows.filter(r=>r.F>=a&&r.F<=b);return{l,v:rs.length,s:pct(rs.length,rows.filter(r=>r.F).length)+'%'}});
+    const gb=[['30 天內',0,30],['31–45 天',31,45],['46–60 天',46,60],['61–90 天',61,90],['90 天以上',91,9999]].map(([l,a,b])=>({l,v:allGaps.filter(g=>g>=a&&g<=b).length}));
+    const favs={};rows.filter(r=>r.fav&&r.F).forEach(r=>favs[r.fav]=(favs[r.fav]||0)+1);
+    const xs=[['有剪髮、沒做過護髮',r=>r.cats.includes('剪髮')&&!r.cats.includes('護髮')],['有燙染、沒做過護髮',r=>(r.cats.includes('燙髮')||r.cats.includes('染髮'))&&!r.cats.includes('護髮')],['沒做過染髮',r=>!r.cats.includes('染髮')],['沒做過燙髮',r=>!r.cats.includes('燙髮')],['沒買過店販商品',r=>!r.cats.includes('店販')]].map(([l,f])=>{const rs=act.filter(f);return{l,v:rs.length,s:pct(rs.length,act.length)+'%',ids:rs}});
+    const grp=(key)=>{const g={};rows.forEach(r=>{const k=key(r);(g[k]=g[k]||[]).push(r)});return Object.entries(g).map(([k,rs])=>({k,n:rs.length,M:rs.reduce((a,r)=>a+r.M,0)/rs.length,F:rs.reduce((a,r)=>a+r.F,0)/rs.length,re:pct(rs.filter(r=>r.F>=2).length,rs.length)})).sort((a,b)=>b.n-a.n)};
+    const gt=(rs,h)=>'<div class="scroll"><table><thead><tr><th>'+h+'</th><th class="num">人數</th><th class="num">12 月人均消費</th><th class="num">人均來店</th><th class="num">回購率</th></tr></thead><tbody>'+rs.map(x=>'<tr><td>'+esc(x.k)+'</td><td class="num">'+x.n+'</td><td class="num">'+money(x.M)+'</td><td class="num">'+x.F.toFixed(1)+' 次</td><td class="num">'+x.re+'%</td></tr>').join('')+'</tbody></table></div>';
+    const top=[...C.cs].map(id=>{const ts=C.ts.filter(t=>t.customerId===id);return{r:rows.find(x=>x.c.id===id),v:ts.reduce((a,t)=>a+ticketTotal(t),0),n:ts.length}}).filter(x=>x.r).sort((a,b)=>b.v-a.v).slice(0,10);
+    const due=rows.filter(r=>r.overdue).sort((a,b)=>b.M-a.M).slice(0,12);
+    RS._rows=rows;RS._xs=xs;
+    body='<div class="kpis">'+kpi('來店顧客',C.cust+' 位',C.cust,Pv.cust,{dark:1})+kpi('人均消費',money(C.per),C.per,Pv.per)+kpi('人均來店次數',(C.cust?(C.ts.filter(t=>t.customerId).length/C.cust).toFixed(2):'0')+' 次',C.cust?C.ts.filter(t=>t.customerId).length/C.cust:0,Pv.cust?Pv.ts.filter(t=>t.customerId).length/Pv.cust:0)+kpi('新客（占 '+pct(C.newC,C.cust)+'%）',C.newC+' 位',C.newC,Pv.newC)+
+      kpi('回流率',pct(back,Pv.cust)+'%',null,null,{note:'前期 '+Pv.cust+' 位中本期再來 '+back+' 位'})+kpi('平均回店週期',allGaps.length?Math.round(median(allGaps))+' 天':'—',null,null,{note:'每位顧客兩次來店間隔的中位數'})+kpi('活躍顧客',act.length+' 位',null,null,{note:'90 天內有來店'})+kpi('人均 12 月消費',money(rows.length?rows.reduce((a,r)=>a+r.M,0)/rows.length:0),null,null,{note:'有消費紀錄的 '+rows.length+' 位顧客'})+'</div>'+
+      '<div class="card"><div class="ch"><h2>顧客分群與營銷建議</h2><button class="btn sm" id="xCu">匯出顧客分析 Excel</button></div><p class="sub cap">以區間結束日 '+roc(RS.b)+' 為基準、近 12 個月資料分群；點「名單」可匯出該群顧客做精準行銷</p><div class="scroll"><table class="stack"><thead><tr><th>分群</th><th>判斷條件</th><th class="num">人數</th><th class="num">人均 12 月消費</th><th class="num">人均來店</th><th class="num">平均未回天數</th><th>建議策略</th><th></th></tr></thead><tbody>'+
+      segs.map(x=>'<tr><td><b>'+x.k+'</b></td><td class="mut">'+x.rule+'</td><td class="num">'+x.n+'（'+pct(x.n,rows.length)+'%）</td><td class="num">'+money(x.M)+'</td><td class="num">'+x.F.toFixed(1)+'</td><td class="num">'+Math.round(x.R)+' 天</td><td>'+x.act+'</td><td>'+(x.n?'<button class="btn sm" data-seg="'+esc(x.k)+'">名單</button>':'')+'</td></tr>').join('')+'</tbody></table></div></div>'+
+      '<div class="grid2" style="margin-top:18px"><div class="card"><h2>建議本週聯繫：已超過自己回店週期</h2><p class="sub cap">未回天數超過個人平均週期 1.2 倍、但還沒超過 180 天，依 12 月消費排序</p>'+(due.length?'<table class="stack"><thead><tr><th>顧客</th><th>常做</th><th class="num">平常週期</th><th class="num">已未回</th><th class="num">12 月消費</th></tr></thead><tbody>'+due.map(r=>'<tr class="click" data-c="'+esc(r.c.id)+'"><td>'+esc(r.c.name)+'<br><span class="mut">'+esc(r.c.phone)+'</span></td><td>'+esc(r.fav)+'</td><td class="num">'+r.gap+' 天</td><td class="num"><b>'+r.R+' 天</b></td><td class="num">'+money(r.M)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">目前沒有逾期未回的顧客</div>')+'</div>'+
+      '<div class="card"><h2>交叉銷售機會（活躍顧客）</h2><p class="sub cap">90 天內有來、但 12 個月內沒做過某類服務的人數；點選可匯出名單</p>'+hbars(xs.map((x,i)=>({l:x.l,v:x.v,s:x.s,tip:x.l+'\n'+x.v+' 位（活躍顧客的 '+x.s+'）'})),{fmt:v=>v+' 位'})+'<div class="acts" style="justify-content:flex-start">'+xs.map((x,i)=>x.v?'<button class="btn sm" data-xs="'+i+'">匯出「'+x.l+'」</button>':'').join('')+'</div></div></div>'+
+      '<div class="grid2" style="margin-top:18px"><div class="card"><h2>顧客最常做的類別</h2><p class="sub cap">以 12 個月消費金額最高的類別（不含洗髮）</p>'+hbars(Object.entries(favs).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({l:k,v,s:pct(v,rows.length)+'%'})),{fmt:v=>v+' 位'})+'</div><div class="card"><h2>12 個月消費級距</h2>'+hbars(mb,{fmt:v=>v+' 位'})+'</div><div class="card"><h2>12 個月來店頻率</h2>'+hbars(fb,{fmt:v=>v+' 位'})+'</div><div class="card"><h2>個人回店週期分布</h2><p class="sub cap">每位顧客兩次來店間隔的中位數</p>'+hbars(gb,{fmt:v=>v+' 位'})+'</div></div>'+
+      '<div class="grid2" style="margin-top:18px"><div class="card"><h2>年齡層</h2>'+gt(grp(r=>AGE(r.c.birthday)),'年齡層')+'</div><div class="card"><h2>客戶來源</h2>'+gt(grp(r=>r.c.source||'未填'),'來源')+'<h2 style="margin-top:16px">性別</h2>'+gt(grp(r=>r.c.gender||'未填'),'性別')+'</div></div>'+
+      '<div class="card" style="margin-top:18px"><h2>本期消費 Top 10 顧客</h2>'+(top.length?'<table class="stack"><thead><tr><th>顧客</th><th>分群</th><th class="num">本期消費</th><th class="num">本期來店</th><th class="num">12 月消費</th><th>常做</th><th>主要設計師</th></tr></thead><tbody>'+top.map(x=>'<tr class="click" data-c="'+esc(x.r.c.id)+'"><td>'+esc(x.r.c.name)+'</td><td>'+x.r.seg+'</td><td class="num"><b>'+money(x.v)+'</b></td><td class="num">'+x.n+'</td><td class="num">'+money(x.r.M)+'</td><td>'+esc(x.r.fav)+'</td><td>'+esc(staffName(x.r.designer))+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">此區間沒有會員消費</div>')+'</div>';
+  }
+  return head('業績分析',roc(RS.a)+' – '+roc(RS.b)+'・'+C.n+' 張單・與前期 '+roc(pa)+' – '+roc(pb)+' 比較','<button class="btn" id="xR">匯出報表 Excel</button>')+'<div class="tools">'+range('rr',RS)+'</div>'+seg(RS.tab)+body;
+};
+function perfTable(P){return'<div class="scroll"><table><thead><tr><th>員工</th><th>職稱</th><th class="num">服務業績</th><th class="num">店販業績</th><th class="num">服務抽成</th><th class="num">店販抽成</th><th class="num">助理獎金</th><th class="num">產品獎金</th><th class="num">應付合計</th></tr></thead><tbody>'+P.map(x=>'<tr><td>'+esc(x.s.name)+(x.s.active===false?' <span class="tag">離職</span>':'')+'</td><td>'+esc(x.s.role)+'</td><td class="num">'+money(x.svc)+'</td><td class="num">'+money(x.prod)+'</td><td class="num">'+money(x.svcComm)+'</td><td class="num">'+money(x.prodComm)+'</td><td class="num">'+money(x.asst)+'</td><td class="num">'+money(x.bonus)+'</td><td class="num"><b>'+money(x.svcComm+x.prodComm+x.asst+x.bonus)+'</b></td></tr>').join('')+'</tbody></table></div><p class="sub cap">服務抽成＝（金額−材料成本）×抽成%；店販抽成＝售價−進價，歸明細上的「助理／店販人」，未填則歸設計師；Z 類只發獎金。</p>'}
+let trendRO=null;
+function drawTrend(){const box=$('#trend');if(!box)return;const data=JSON.parse(box.dataset.b||'[]');const W=box.clientWidth,H=box.clientHeight;if(!W)return;
+  const L=W<520?44:64,R=12,T=26,B=W<520?26:30,iw=W-L-R,ih=H-T-B;const mx=Math.max(1,...data.map(d=>d[1]));
+  const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v)));const m=v/p;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p};const top=nice(mx);const ticks=[0,top/2,top];
+  const n=data.length,bw=iw/n,gap=Math.min(bw*.25,6),avg=data.reduce((a,d)=>a+d[1],0)/Math.max(1,data.filter(d=>d[1]>0).length);const y=v=>T+ih-v/top*ih;const imax=data.findIndex(d=>d[1]===mx);
+  const fmtK=v=>v>=10000?(v/10000).toFixed(v%10000?1:0)+'萬':v>=1000?(v/1000).toFixed(0)+'千':String(v);
+  const every=Math.ceil(n/(W<520?6:12));
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="營收走勢">';
+  ticks.forEach(t=>{s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--line)"/><text x="'+(L-8)+'" y="'+(y(t)+4)+'" text-anchor="end" font-size="12" fill="var(--mut)">'+(t?fmtK(t):'0')+'</text>'});
+  data.forEach((d,i)=>{const x=L+i*bw+gap/2,w=Math.max(1,bw-gap),h=d[1]/top*ih;
+    if(h>0)s+='<path d="M'+x+' '+(T+ih)+'V'+(y(d[1])+Math.min(4,h,w/2))+'q0 -'+Math.min(4,h,w/2)+' '+Math.min(4,h,w/2)+' -'+Math.min(4,h,w/2)+'H'+(x+w-Math.min(4,h,w/2))+'q'+Math.min(4,h,w/2)+' 0 '+Math.min(4,h,w/2)+' '+Math.min(4,h,w/2)+'V'+(T+ih)+'Z" fill="var(--acc)" opacity="'+(i===imax?1:.78)+'"/>';
+    if(i%every===0||i===n-1)s+='<text x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="var(--mut)">'+esc(d[0])+'</text>';
+    s+='<rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+ih+'" fill="transparent" data-tip="'+esc(d[0]+(d[3]!==d[4]?'（'+roc(d[3])+'–'+roc(d[4])+'）':'')+'\n營收 '+money(d[1])+'\n'+d[2]+' 張單'+(d[2]?'・客單價 '+money(d[1]/d[2]):''))+'"/>'});
+  if(avg>0){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(avg)+'" y2="'+y(avg)+'" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".55"/><text x="'+(W-R)+'" y="'+(y(avg)-6)+'" text-anchor="end" font-size="12" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">平均 '+money(avg)+'</text>'}
+  if(imax>=0&&mx>0){const cx=Math.min(Math.max(L+imax*bw+bw/2,L+40),W-R-40);s+='<text x="'+cx+'" y="'+(y(mx)-8)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">最高 '+money(mx)+'</text>'}
+  box.innerHTML=s+'</svg>'}
+V.reports.bind=()=>{bindRange('rr',RS,render);$('#xR').onclick=exportReport;document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{RS.tab=b.dataset.tab;render()});
+  if(trendRO){trendRO.disconnect();trendRO=null}const t=$('#trend');if(t){trendRO=new ResizeObserver(drawTrend);trendRO.observe(t)}
+  $('#xCu')&&($('#xCu').onclick=()=>exportCustAnalysis(RS._rows,'顧客分析'));
+  document.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>exportCustAnalysis(RS._rows.filter(r=>r.seg===b.dataset.seg),'名單_'+b.dataset.seg));
+  document.querySelectorAll('[data-xs]').forEach(b=>b.onclick=()=>{const x=RS._xs[+b.dataset.xs];exportCustAnalysis(x.ids,'名單_'+x.l)})};
+const CUH=['會員卡號','姓名','行動電話','性別','年齡層','客戶來源','分群','建議策略','首次來店','最近來店','未回天數','個人回店週期(天)','預計下次來店','12月來店次數','12月消費','平均每次消費','最常做類別','做過的類別','主要設計師'];
+function custRows(rows){return rows.map(r=>({會員卡號:r.c.no,姓名:r.c.name,行動電話:r.c.phone,性別:r.c.gender,年齡層:AGE(r.c.birthday),客戶來源:r.c.source,分群:r.seg,建議策略:(SEGS.find(s=>s[0]===r.seg)||[])[2],首次來店:r.first,最近來店:r.last,未回天數:r.R,'個人回店週期(天)':r.gap??'',預計下次來店:r.next,'12月來店次數':r.F,'12月消費':r.M,平均每次消費:Math.round(r.avg),最常做類別:r.fav,做過的類別:r.cats.join('、'),主要設計師:staffName(r.designer)}))}
+function exportCustAnalysis(rows,name){writeBook(name+'_'+RS.b+'.xlsx',[['顧客',custRows(rows),CUH],...(name==='顧客分析'?[['分群摘要',SEGS.map(([k,rule,act])=>{const rs=rows.filter(r=>r.seg===k);return{分群:k,判斷條件:rule,人數:rs.length,'人均12月消費':rs.length?Math.round(rs.reduce((a,r)=>a+r.M,0)/rs.length):0,建議策略:act}}),['分群','判斷條件','人數','人均12月消費','建議策略']]]:[])])}
+
+
+V.setup=()=>head('系統設定','登入帳號、店家資訊、資料匯出與匯入')+
+  '<div class="card" style="margin-bottom:18px"><h2>資料匯出與匯入</h2><p class="sub" style="margin:-4px 0 12px">目前資料：'+COLS.map(c=>NAMES[c]+' '+S[c].length).join('・')+'</p><div class="io">'+
+  '<button class="btn" id="xAll"><b>匯出全部資料（Excel）</b><br><span class="mut">每類資料一個工作表，可在 Excel 修改後再匯入</span></button>'+
+  '<button class="btn" id="xJson"><b>完整備份（JSON）</b><br><span class="mut">原封不動的系統備份，用於還原或搬家</span></button>'+
+  '<button class="btn" id="xTpl"><b>下載空白匯入範本</b><br><span class="mut">只有欄位標題，第一次從舊系統搬資料時用</span></button>'+
+  '<button class="btn pri" id="imp"><b>匯入資料</b><br><span>Excel、CSV 或 JSON 備份檔</span></button></div>'+
+  '<div class="note" style="margin-top:12px">匯入規則：用編號比對（會員卡號、員工編號、消費編號、產品編號、單號），已存在的會更新、沒有的會新增，不會刪除現有資料；匯入前會先列出結果讓你確認。日期可填西元（2026-12-01）或民國（115/12/01）。</div></div>'+
+  '<div class="grid2"><div class="card"><h2>登入帳號</h2>'+(S.config.pwHash?'':'<p class="note" style="margin-top:0">目前仍是預設帳密（admin／1234），請盡快修改。</p>')+'<form class="form" id="af" style="grid-template-columns:minmax(0,1fr)"><label class="r"><span>帳號</span><input name="u" autocomplete="username" value="'+esc(curUser())+'"></label><label class="r"><span>目前密碼</span><input name="old" type="password" autocomplete="current-password"></label><label class="r"><span>新密碼（至少 4 碼）</span><input name="p1" type="password" autocomplete="new-password"></label><label class="r"><span>再輸入一次新密碼</span><input name="p2" type="password" autocomplete="new-password"></label></form><div class="err" id="aerr"></div><div class="acts"><button class="btn pri" id="afOk">更新帳號密碼</button></div>'+
+  '<div class="note">閒置 60 分鐘會自動登出；關閉瀏覽器分頁後需重新登入。</div></div>'+
+  '<div class="card"><h2>店家設定</h2><form class="form" id="cf" style="grid-template-columns:minmax(0,1fr)"><label><span>店名（消費單與登入畫面抬頭）</span><input name="shop" value="'+esc(S.config.shop)+'"></label><div class="form" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))"><label><span>營業開始</span><input type="time" name="open" step="900" value="'+fromMin(cfgOpen())+'"></label><label><span>營業結束</span><input type="time" name="close" step="900" value="'+fromMin(cfgClose())+'"></label><label><span>預約時段</span><select name="step">'+[15,30,60].map(x=>'<option value="'+x+'"'+(x===cfgStep()?' selected':'')+'>每 '+x+' 分</option>').join('')+'</select></label></div><div><span class="lbl">公休日</span><div class="chips" id="cfOff">'+[1,2,3,4,5,6,0].map(k=>'<label class="chip'+(closedDays().includes(k)?' on':'')+'"><input type="checkbox" hidden value="'+k+'"'+(closedDays().includes(k)?' checked':'')+'>週'+WD[k]+'</label>').join('')+'</div></div></form><div class="acts"><button class="btn pri" id="cfOk">儲存設定</button></div><h2 style="margin-top:18px">其他</h2>'+
+  '<div class="acts" style="justify-content:flex-start"><button class="btn" id="smp">載入示範資料</button><button class="btn warn" id="clr">清除全部資料</button></div>'+
+  '<p class="sub" style="font-size:13px">目前模式：'+(db?'雲端資料庫（自動儲存，關閉頁面後資料仍在）':'預覽模式（資料只在這次開啟的頁面中，重新整理即消失）')+'</p></div></div>';
+V.setup.bind=()=>{$('#cfOk').onclick=async()=>{const f=$('#cf');S.config.shop=f.shop.value.trim()||'我的沙龍';if(f.open.value&&f.close.value){if(toMin(f.open.value)>=toMin(f.close.value))return toast('營業結束時間要晚於開始時間');S.config.open=f.open.value;S.config.close=f.close.value}S.config.step=+f.step.value;S.config.closed=[...f.querySelectorAll('#cfOff input:checked')].map(i=>+i.value);await saveConfig();toast('設定已儲存')};
+  $('#cfOff').onchange=e=>e.target.closest('label').classList.toggle('on',e.target.checked);
+  $('#afOk').onclick=async()=>{const f=$('#af'),er=$('#aerr');er.textContent='';const u=f.u.value.trim();
+    if(!u)return er.textContent='請填帳號';if(await pwHash(curUser(),f.old.value)!==await curHash())return er.textContent='目前密碼不正確';if(f.p1.value.length<4)return er.textContent='新密碼至少 4 碼';if(f.p1.value!==f.p2.value)return er.textContent='兩次輸入的新密碼不同';
+    S.config.user=u;S.config.pwHash=await pwHash(u,f.p1.value);await saveConfig();ss.set('salon_auth',S.config.pwHash);ss.set('salon_last',u);toast('帳號密碼已更新')};
+  $('#xAll').onclick=exportAll;$('#xJson').onclick=exportJson;$('#xTpl').onclick=exportTemplate;$('#imp').onclick=importModal;
+  $('#smp').onclick=loadSample;
+  $('#clr').onclick=()=>confirmBox('清除全部資料','會刪除所有客戶、員工、項目與單據資料，無法復原。建議先匯出完整備份。',[{label:'確定清除',cls:'warn',fn:async()=>{for(const c of COLS)for(const x of S[c].slice()){if(db)await db.collection(c).doc(x.id).delete();}COLS.forEach(c=>S[c]=[]);render();toast('已清除')}}])};
+
+/* ---------- 匯出／匯入 ---------- */
+const NAMES={customers:'客戶',staff:'員工',services:'消費項目',products:'髮品',tickets:'美髮單',appointments:'預約'};
+const HEAD={
+ '客戶':['ID','會員卡號','姓名','行動電話','性別','生日','指定設計師編號','指定設計師','客戶來源','Email','地址','備註','建檔日'],
+ '員工':['ID','員工編號','姓名','職稱','電話','到職日','服務抽成%','在職','顯示在行程表','備註'],
+ '消費項目':['ID','消費編號','分類','名稱','價格','材料成本','助理獎金','預設分鐘'],
+ '髮品':['ID','產品編號','名稱','售價','進價','獎金'],
+ '美髮單':['ID','單號','工作日期','消費時間','來店時段','會員卡號','客戶姓名','設計師編號','設計師','指定','付款方式','合計'],
+ '美髮單明細':['單號','消費編號','名稱','消費別','金額','助理編號','助理'],
+ '預約':['ID','預約日期','開始時間','預計分鐘','會員卡號','顧客姓名','電話','設計師編號','設計師','助理編號','助理','服務編號','服務項目','來源','狀態','單號','備註','建立日']};
+const sNo=id=>(byId('staff',id)||{}).no||'',cNo=id=>(byId('customers',id)||{}).no||'',yn=b=>b?'是':'否';
+const ROWS={
+ '客戶':()=>S.customers.map(c=>({ID:c.id,會員卡號:c.no,姓名:c.name,行動電話:c.phone,性別:c.gender,生日:c.birthday,指定設計師編號:sNo(c.designer),指定設計師:staffName(c.designer),客戶來源:c.source,Email:c.email,地址:c.address,備註:c.note,建檔日:c.created})),
+ '員工':()=>S.staff.map(s=>({ID:s.id,員工編號:s.no,姓名:s.name,職稱:s.role,電話:s.phone,到職日:s.hired,'服務抽成%':+s.rate||0,在職:yn(s.active!==false),顯示在行程表:yn(schedOn({...s,active:true})),備註:s.note})),
+ '消費項目':()=>S.services.map(v=>({ID:v.id,消費編號:v.code,分類:CAT[v.code[0]]||'',名稱:v.name,價格:+v.price||0,材料成本:+v.material||0,助理獎金:+v.asstBonus||0,預設分鐘:svcMin(v)})),
+ '髮品':()=>S.products.map(p=>({ID:p.id,產品編號:p.code,名稱:p.name,售價:+p.price||0,進價:+p.cost||0,獎金:+p.bonus||0})),
+ '美髮單':ts=>(ts||S.tickets).map(t=>({ID:t.id,單號:t.no,工作日期:t.date,消費時間:t.time,來店時段:slot(t.time),會員卡號:cNo(t.customerId),客戶姓名:cust(t.customerId).name,設計師編號:sNo(t.designer),設計師:staffName(t.designer),指定:yn(t.appointed),付款方式:t.pay,合計:ticketTotal(t)})),
+ '美髮單明細':ts=>(ts||S.tickets).flatMap(t=>(t.items||[]).map(i=>({單號:t.no,消費編號:i.code,名稱:i.name,消費別:i.kind==='prod'?(isPre(i.code)?'預收款':'店販'):'服務',金額:+i.amount||0,助理編號:sNo(i.assistant),助理:staffName(i.assistant)}))),
+ '預約':()=>S.appointments.slice().sort((x,y)=>(x.date+x.start).localeCompare(y.date+y.start)).map(a=>({ID:a.id,預約日期:a.date,開始時間:a.start,預計分鐘:+a.minutes||60,會員卡號:cNo(a.customerId),顧客姓名:apName(a),電話:apPhone(a),設計師編號:sNo(a.designer),設計師:staffName(a.designer),助理編號:sNo(a.assistant),助理:staffName(a.assistant),服務編號:(a.services||[]).join(','),服務項目:apSvc(a).join('、'),來源:a.source,狀態:a.status,單號:a.ticketNo||'',備註:a.note,建立日:a.created}))};
+let XL=null;
+function xlsxLib(){if(window.XLSX)return Promise.resolve(window.XLSX);if(XL)return XL;toast('載入 Excel 元件中…');XL=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>res(window.XLSX);sc.onerror=()=>{XL=null;rej(new Error('Excel 元件載入失敗，請檢查網路'))};document.head.appendChild(sc)});return XL}
+async function saveFile(name,data){
+  let dl=null;try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}
+  if(dl){try{await dl.save({filename:name,data});toast('已下載 '+name)}catch(e){toast(e.code==='declined'?'已取消下載':e.code==='host_unavailable'?'這個 App 無法存檔，請改用瀏覽器或電腦開啟':'下載失敗（'+(e.code||e.message)+'）')}return}
+  const u=URL.createObjectURL(new Blob([data]));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+const stamp=()=>today().replace(/-/g,'');
+async function writeBook(name,sheets){try{const X=await xlsxLib();const wb=X.utils.book_new();
+  for(const [sn,rows,hd] of sheets){const H=hd||HEAD[sn]||Object.keys(rows[0]||{});const ws=X.utils.aoa_to_sheet([H,...rows.map(r=>H.map(h=>r[h]??''))]);ws['!cols']=H.map(h=>({wch:Math.min(40,Math.max(8,String(h).length*2+2,...rows.slice(0,200).map(r=>String(r[h]??'').length*1.6)))}));X.utils.book_append_sheet(wb,ws,sn.slice(0,31))}
+  await saveFile(name,X.write(wb,{bookType:'xlsx',type:'array'}))}catch(e){toast(e.message||'匯出失敗')}}
+function exportAll(){writeBook(S.config.shop+'_全部資料_'+stamp()+'.xlsx',Object.keys(HEAD).map(k=>[k,ROWS[k]()]))}
+function exportTemplate(){writeBook('美髮CRM_匯入範本.xlsx',Object.keys(HEAD).map(k=>[k,[]]))}
+function exportJson(){const d={app:'salon-crm',version:1,exported:new Date().toISOString(),config:S.config};COLS.forEach(c=>d[c]=S[c]);saveFile(S.config.shop+'_完整備份_'+stamp()+'.json',JSON.stringify(d,null,1))}
+function ticketsIn(a,b){return S.tickets.filter(t=>inRange(t,a,b)).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time))}
+function exportTickets(){const kw=TS.q.trim();const ts=ticketsIn(TS.a,TS.b).filter(t=>!kw||t.no.includes(kw)||cust(t.customerId).name.includes(kw)||(cust(t.customerId).no||'').includes(kw));writeBook('美髮單_'+TS.a+'_'+TS.b+'.xlsx',[['美髮單',ROWS['美髮單'](ts)],['美髮單明細',ROWS['美髮單明細'](ts)]])}
+function exportCustomers(){const H=[...HEAD['客戶'],'來店次數','累計消費','上次來店'];writeBook('客戶資料_'+stamp()+'.xlsx',[['客戶',ROWS['客戶']().map(r=>{const s=custStats(r.ID);return{...r,來店次數:s.ts.length,累計消費:s.sum,上次來店:s.last||''}}),H]])}
+function exportReport(){const ts=ticketsIn(RS.a,RS.b);const P=perf(RS.a,RS.b);
+  const pr=P.map(x=>({員工編號:x.s.no,員工:x.s.name,職稱:x.s.role,服務業績:x.svc,指定:x.appt,未指定:x.walk,指定率:x.tickets?Math.round(x.appt/x.tickets*100)+'%':'',店販業績:x.prod,服務抽成:Math.round(x.svcComm),店販抽成:Math.round(x.prodComm),助理獎金:x.asst,產品獎金:x.bonus,應付合計:Math.round(x.svcComm+x.prodComm+x.asst+x.bonus)}));
+  const days=[];for(let d=new Date(RS.a);iso(d)<=RS.b;d.setDate(d.getDate()+1)){const ds=iso(d),dt=ts.filter(t=>t.date===ds);days.push({日期:ds,民國:roc(ds),單數:dt.length,店內收入:dt.reduce((a,t)=>a+ticketRevenue(t),0),預收款:dt.reduce((a,t)=>a+ticketTotal(t)-ticketRevenue(t),0)})}
+  const cat={};ts.forEach(t=>(t.items||[]).forEach(i=>{const k=i.kind==='prod'?(isPre(i.code)?'預收款':'店販'):(CAT[i.code[0]]||'其他');cat[k]=(cat[k]||0)+(+i.amount||0)}));
+  const pay={};ts.forEach(t=>pay[t.pay]=(pay[t.pay]||0)+ticketTotal(t));
+  const rev=ts.reduce((a,t)=>a+ticketRevenue(t),0);
+  const sum=[{項目:'期間',值:RS.a+' ~ '+RS.b},{項目:'單數',值:ts.length},{項目:'店內收入（不含預收款）',值:rev},{項目:'預收款',值:ts.reduce((a,t)=>a+ticketTotal(t),0)-rev},{項目:'客單價',值:ts.length?Math.round(rev/ts.length):0},{項目:'應付抽成＋獎金',值:pr.reduce((a,r)=>a+r.應付合計,0)}];
+  writeBook('業績報表_'+RS.a+'_'+RS.b+'.xlsx',[['摘要',sum,['項目','值']],['員工業績',pr,Object.keys(pr[0]||{員工:1})],['每日營收',days,['日期','民國','單數','店內收入','預收款']],['營收分類',Object.entries(cat).map(([k,v])=>({分類:k,金額:v})),['分類','金額']],['付款方式',Object.entries(pay).map(([k,v])=>({付款方式:k,金額:v})),['付款方式','金額']],['類別營收',(()=>{const m={};ts.forEach(t=>(t.items||[]).forEach(x=>{const k=catOf(x);m[k]=m[k]||{類別:k,金額:0,次數:0};m[k].金額+=+x.amount||0;m[k].次數++}));return Object.values(m).sort((p,q)=>q.金額-p.金額)})(),['類別','金額','次數']],['設計師營業',S.staff.filter(x=>ts.some(t=>t.designer===x.id)).map(x=>{const dt=ts.filter(t=>t.designer===x.id);const v=dt.reduce((p,t)=>p+ticketRevenue(t),0);const o={設計師:x.name,營業金額:v,單數:dt.length,客單價:dt.length?Math.round(v/dt.length):0};CATS.forEach(k=>o[k]=dt.reduce((p,t)=>p+(t.items||[]).filter(y=>catOf(y)===k).reduce((q,y)=>q+(+y.amount||0),0),0));return o}),['設計師','營業金額','單數','客單價',...CATS]],['顧客分析',custRows(custTable(RS.b).rows),CUH],['美髮單',ROWS['美髮單'](ts)],['美髮單明細',ROWS['美髮單明細'](ts)]])}
+
+/* 匯入 */
+const str=v=>v==null?'':String(v).trim(),num=v=>+String(v??'').replace(/[,$\s元%]/g,'')||0,bool=v=>/^(是|y|yes|true|1|v|✓|○)$/i.test(str(v));
+function toISO(v){if(v==null||v==='')return'';if(v instanceof Date)return iso(v);if(typeof v==='number'){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
+  const s=str(v);let m=s.match(/^(\d{2,4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/);if(m){let y=+m[1];if(y<1000)y+=1911;return y+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0')}
+  m=s.match(/^(\d{3})(\d{2})(\d{2})$/)||s.match(/^(\d{4})(\d{2})(\d{2})$/);if(m){let y=+m[1];if(y<1000)y+=1911;return y+'-'+m[2]+'-'+m[3]}return''}
+function toTime(v){if(v instanceof Date)return String(v.getHours()).padStart(2,'0')+':'+String(v.getMinutes()).padStart(2,'0');if(typeof v==='number'&&v<1){const m=Math.round(v*1440);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}const m=str(v).match(/(\d{1,2})[:：](\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:''}
+const SIG={'客戶':['會員卡號','行動電話'],'員工':['員工編號','職稱'],'消費項目':['消費編號','名稱'],'髮品':['產品編號','進價'],'美髮單明細':['單號','消費編號','金額'],'美髮單':['單號','工作日期'],'預約':['預約日期','開始時間']};
+function detect(name,heads){const n=str(name);if(HEAD[n])return n;for(const k of Object.keys(SIG))if(SIG[k].every(h=>heads.includes(h)))return k;return null}
+async function readFile(f){
+  if(/\.json$/i.test(f.name)){const d=JSON.parse(await f.text());if(!COLS.some(c=>Array.isArray(d[c])))throw new Error('這不是本系統的備份檔');return{json:d}}
+  const X=await xlsxLib();const wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true,codepage:65001});const out={},skip=[];
+  for(const sn of wb.SheetNames){const rows=X.utils.sheet_to_json(wb.Sheets[sn],{defval:''});if(!rows.length)continue;const k=detect(sn,Object.keys(rows[0]).map(str));if(k)out[k]=(out[k]||[]).concat(rows);else skip.push(sn)}
+  return{sheets:out,skip}}
+function plan(src){
+  const ops=[],err=[],stat={};const add=(c,o,isNew)=>{ops.push([c,o]);const n=NAMES[c];stat[n]=stat[n]||{n:0,u:0,e:0};isNew?stat[n].n++:stat[n].u++};const bad=(c,msg)=>{const n=NAMES[c];stat[n]=stat[n]||{n:0,u:0,e:0};stat[n].e++;if(err.length<12)err.push(n+'：'+msg)};
+  if(src.json){for(const c of COLS)for(const o of src.json[c]||[]){if(!o||!o.id){bad(c,'缺少 id');continue}add(c,{...o},!byId(c,o.id))}return{ops,err,stat,config:src.json.config}}
+  const T=src.sheets,mk=(c,key)=>{const m=new Map(S[c].map(x=>[String(x[key]),x]));return m};
+  const staffM=mk('staff','no'),custM=mk('customers','no'),svcM=mk('services','code'),prodM=mk('products','code'),tkM=mk('tickets','no');
+  const find=(c,M,id,key)=>(id&&byId(c,id))||M.get(key);
+  (T['員工']||[]).forEach((r,i)=>{const no=str(r['員工編號']).toUpperCase();if(!/^[A-Z0-9]{2}\d{4}$/.test(no)||!str(r['姓名']))return bad('staff','第 '+(i+2)+' 列 編號或姓名有誤');const old=find('staff',staffM,str(r.ID),no);const o={...(old||{id:uid(),active:true}),no,name:str(r['姓名']),role:str(r['職稱'])||'設計師',phone:str(r['電話']),hired:toISO(r['到職日']),rate:num(r['服務抽成%']),note:str(r['備註'])};if(str(r['在職']))o.active=bool(r['在職']);if(str(r['顯示在行程表']))o.sched=bool(r['顯示在行程表']);staffM.set(no,o);add('staff',o,!old)});
+  (T['消費項目']||[]).forEach((r,i)=>{const code=str(r['消費編號']).padStart(3,'0');if(!/^\d{3}$/.test(code)||'48'.includes(code[0])||!str(r['名稱']))return bad('services','第 '+(i+2)+' 列 編號（3 碼，不可 4、8 開頭）或名稱有誤');const old=find('services',svcM,str(r.ID),code);const o={...(old||{id:uid()}),code,name:str(r['名稱']),price:num(r['價格']),material:num(r['材料成本']),asstBonus:num(r['助理獎金'])};if(num(r['預設分鐘']))o.minutes=num(r['預設分鐘']);svcM.set(code,o);add('services',o,!old)});
+  (T['髮品']||[]).forEach((r,i)=>{const code=str(r['產品編號']).toUpperCase();if(!/^[A-Z][A-Z0-9]{0,9}$/.test(code)||!str(r['名稱']))return bad('products','第 '+(i+2)+' 列 產品編號或名稱有誤');const old=find('products',prodM,str(r.ID),code);const o={...(old||{id:uid()}),code,name:str(r['名稱']),price:num(r['售價']),cost:num(r['進價']),bonus:num(r['獎金'])};prodM.set(code,o);add('products',o,!old)});
+  const phones=new Map(S.customers.map(c=>[c.phone,c.no]));
+  (T['客戶']||[]).forEach((r,i)=>{let no=str(r['會員卡號']);if(/^\d{1,6}$/.test(no))no=no.padStart(6,'0');const ph=str(r['行動電話']).replace(/\D/g,'').replace(/^9/,'09');
+    if(!/^\d{6}$/.test(no)||!str(r['姓名']))return bad('customers','第 '+(i+2)+' 列 會員卡號（6 碼）或姓名有誤');if(ph&&phones.has(ph)&&phones.get(ph)!==no)return bad('customers','第 '+(i+2)+' 列 電話 '+ph+' 與會員 '+phones.get(ph)+' 重複');
+    const old=find('customers',custM,str(r.ID),no);const des=staffM.get(str(r['指定設計師編號']).toUpperCase());const o={...(old||{id:uid(),created:today()}),no,name:str(r['姓名']),phone:ph,gender:str(r['性別']),birthday:toISO(r['生日']),designer:des?des.id:(old?old.designer:''),source:str(r['客戶來源']),email:str(r['Email']),address:str(r['地址']),note:str(r['備註'])};if(toISO(r['建檔日']))o.created=toISO(r['建檔日']);
+    if(ph)phones.set(ph,no);custM.set(no,o);add('customers',o,!old)});
+  const items={};(T['美髮單明細']||[]).forEach((r,i)=>{const no=str(r['單號']),code=str(r['消費編號']).toUpperCase();const sv=svcM.get(code.padStart(3,'0')),pd=prodM.get(code);if(!no||!(sv||pd))return bad('tickets','明細第 '+(i+2)+' 列 消費編號 '+code+' 不存在');const as=staffM.get(str(r['助理編號']).toUpperCase());(items[no]=items[no]||[]).push({kind:pd&&!sv?'prod':'svc',code:sv?sv.code:pd.code,name:str(r['名稱'])||(sv||pd).name,amount:r['金額']===''?(sv||pd).price:num(r['金額']),assistant:as?as.id:''})});
+  (T['美髮單']||[]).forEach((r,i)=>{const date=toISO(r['工作日期']);const des=staffM.get(str(r['設計師編號']).toUpperCase());if(!date||!des)return bad('tickets','第 '+(i+2)+' 列 工作日期或設計師編號有誤');let no=str(r['單號']);const old=find('tickets',tkM,str(r.ID),no);
+   const cu=custM.get(str(r['會員卡號']).padStart(6,'0'));const its=items[no]||(old?old.items:null);if(!its||!its.length)return bad('tickets','單號 '+(no||'第 '+(i+2)+' 列')+' 沒有明細');
+    if(!no){no=nextTicketNo(date);}const o={...(old||{id:uid()}),no,date,time:toTime(r['消費時間'])||'12:00',customerId:cu?cu.id:'',designer:des.id,appointed:bool(r['指定']),pay:str(r['付款方式'])||'現金',items:its};tkM.set(no,o);add('tickets',o,!old)});
+  (T['預約']||[]).forEach((r,i)=>{const date=toISO(r['預約日期']),start=toTime(r['開始時間']);if(!date||!start)return bad('appointments','第 '+(i+2)+' 列 預約日期或開始時間有誤');const id=str(r.ID);const old=id&&byId('appointments',id);
+    const cu=str(r['會員卡號'])?custM.get(str(r['會員卡號']).padStart(6,'0')):null;const des=staffM.get(str(r['設計師編號']).toUpperCase());const asx=staffM.get(str(r['助理編號']).toUpperCase());if(!cu&&!str(r['顧客姓名']))return bad('appointments','第 '+(i+2)+' 列 沒有會員卡號也沒有顧客姓名');
+    const st=str(r['狀態']);const o={...(old||{id:id||uid(),created:today()}),date,start,minutes:num(r['預計分鐘'])||60,customerId:cu?cu.id:'',guestName:cu?'':str(r['顧客姓名']),guestPhone:cu?'':str(r['電話']).replace(/[^\d+]/g,''),designer:des?des.id:'',assistant:asx?asx.id:'',services:str(r['服務編號']).split(/[,，、\s]+/).filter(Boolean),source:str(r['來源'])||'電話',status:['已預約','已到店','未到','取消'].includes(st)?st:'已預約',ticketNo:str(r['單號']),note:str(r['備註'])};if(toISO(r['建立日']))o.created=toISO(r['建立日']);add('appointments',o,!old)});
+  return{ops,err,stat};
+}
+function importModal(){
+  modal('<h3>匯入資料</h3><p class="sub">支援本系統匯出的 Excel、匯入範本、CSV（依欄位自動判斷資料類別）與 JSON 完整備份</p><div class="drop" id="drop" tabindex="0" role="button"><input type="file" id="fi" accept=".xlsx,.xls,.csv,.json" hidden><b>選擇檔案</b> 或把檔案拖到這裡</div><div id="pv"></div><div class="err"></div><div class="acts"><button class="btn" data-close>取消</button><button class="btn pri" id="go" disabled>開始匯入</button></div>',m=>{
+    const fi=m.querySelector('#fi'),dr=m.querySelector('#drop'),pv=m.querySelector('#pv'),go=m.querySelector('#go'),er=m.querySelector('.err');let P=null;
+    const take=async f=>{if(!f)return;er.textContent='';pv.innerHTML='<p class="mut">讀取 '+esc(f.name)+' …</p>';go.disabled=true;
+      try{const src=await readFile(f);P=plan(src);const rows=Object.entries(P.stat);
+        pv.innerHTML='<p><b>'+esc(f.name)+'</b></p>'+(rows.length?'<table><thead><tr><th>資料類別</th><th class="num">新增</th><th class="num">更新</th><th class="num">略過（有誤）</th></tr></thead><tbody>'+rows.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td class="num">'+v.n+'</td><td class="num">'+v.u+'</td><td class="num">'+(v.e?'<span style="color:var(--bad)">'+v.e+'</span>':0)+'</td></tr>').join('')+'</tbody></table>':'<p class="mut">檔案裡沒有可辨識的資料。</p>')+
+          (P.err.length?'<div class="note" style="margin-top:10px">'+P.err.map(esc).join('<br>')+'</div>':'')+(src.skip&&src.skip.length?'<p class="mut" style="font-size:14px">無法辨識而略過的工作表：'+src.skip.map(esc).join('、')+'</p>':'');
+        go.disabled=!P.ops.length}catch(e){pv.innerHTML='';er.textContent=e.message||'檔案無法讀取'}};
+    dr.onclick=e=>{if(e.target!==fi)fi.click()};dr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}};fi.onchange=()=>take(fi.files[0]);
+    dr.ondragover=e=>{e.preventDefault();dr.classList.add('hot')};dr.ondragleave=()=>dr.classList.remove('hot');dr.ondrop=e=>{e.preventDefault();dr.classList.remove('hot');take(e.dataTransfer.files[0])};
+    go.onclick=async()=>{go.disabled=true;let n=0;try{for(const [c,o] of P.ops){const{id,...b}=o;if(db)await db.collection(c).doc(id).set(JSON.parse(JSON.stringify(b)));const k=S[c].findIndex(x=>x.id===id);if(k>=0)S[c][k]=o;else S[c].push(o);n++;if(n%20===0)go.textContent='匯入中 '+n+' / '+P.ops.length}
+      if(P.config){S.config={...S.config,...P.config};await saveConfig()}close();render();toast('匯入完成，共 '+n+' 筆')}catch(e){er.textContent='匯入到第 '+(n+1)+' 筆時失敗：'+(e.code==='quota_exceeded'?'資料庫已滿':(e.message||e.code))+'；前 '+n+' 筆已寫入';render()}};
+  })}
+
+const tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);
+const showTip=(el,x,y)=>{tip.textContent=el.getAttribute('data-tip');tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(innerWidth-w-8,Math.max(8,x+14))+'px';tip.style.top=(y-h-12<8?y+18:y-h-12)+'px'};
+document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el)showTip(el,e.clientX,e.clientY);else tip.style.display='none'});
+document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el){const r=el.getBoundingClientRect();showTip(el,r.left+r.width/2,r.top)}else tip.style.display='none'});
+document.addEventListener('scroll',()=>tip.style.display='none',true);
+/* ---------- 路由與繪製 ---------- */
+function page(){const h=location.hash.slice(1);return V[h]?h:'dashboard'}
+function loginView(){document.body.classList.add('locked');$('#nav').innerHTML='';const ex=$('#lf');if(ex){ex.querySelector('button').textContent=cfgReady?'登入':'資料連線中…';return}
+  $('#main').innerHTML='<div class="login"><div class="brand2">美髮 CRM<small>'+esc(S.config.shop)+'</small></div><form id="lf" class="form" style="grid-template-columns:minmax(0,1fr)"><label><span>帳號</span><input name="u" autocomplete="username" value="'+esc(ss.get('salon_last')||'')+'"></label><label><span>密碼</span><input name="p" type="password" autocomplete="current-password"></label><div class="err" id="lerr"></div><button class="btn pri" style="width:100%">'+(cfgReady?'登入':'資料連線中…')+'</button></form>'+(S.config.pwHash?'':'<p class="note">第一次使用：帳號 <b>admin</b>、密碼 <b>1234</b>，登入後請到「系統設定」修改。</p>')+'</div>';
+  const f=$('#lf');(f.u.value?f.p:f.u).focus();
+  f.onsubmit=async e=>{e.preventDefault();const er=$('#lerr');if(!cfgReady)return er.textContent='資料還在連線，請稍候再試';if(Date.now()<lockUntil)return er.textContent='錯誤次數過多，請 '+Math.ceil((lockUntil-Date.now())/1000)+' 秒後再試';
+    const h=await pwHash(f.u.value,f.p.value);if(f.u.value.trim().toLowerCase()===curUser().toLowerCase()&&h===await curHash()){authed=true;fails=0;ss.set('salon_auth',h);ss.set('salon_last',f.u.value.trim());document.body.classList.remove('locked');bump();render()}
+    else{fails++;if(fails>=5){lockUntil=Date.now()+30000;fails=0}f.p.value='';er.textContent='帳號或密碼錯誤'}}}
+async function render(){if(mode==='loading')return;
+  if(!authed){const h=ss.get('salon_auth');if(h&&cfgReady&&h===await curHash()){authed=true;bump()}else return loginView()}
+  document.body.classList.remove('locked');const p=page();
+  $('#nav').innerHTML=PAGES.map(([k,l])=>'<a href="#'+k+'" class="'+(k===p?'on':'')+'"><svg viewBox="0 0 24 24">'+ICON[k]+'</svg>'+l+'</a>').join('');
+  $('#shopName').textContent=S.config.shop;
+  const m=$('#mode');m.className='mode'+(db?'':' demo');m.innerHTML='<b></b>'+(db?'雲端資料庫・自動儲存':'預覽模式・資料不保存');
+  $('#nav').insertAdjacentHTML('beforeend','<button class="out" id="out" type="button"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>登出</button>');$('#out').onclick=()=>logout('已登出');
+  const y=scrollY;$('#main').innerHTML=V[p]();V[p].bind&&V[p].bind();scrollTo(0,y);
+  document.querySelectorAll('#main [data-t]').forEach(r=>r.onclick=()=>ticketModal(byId('tickets',r.dataset.t)));
+  document.querySelectorAll('#main [data-c]').forEach(r=>r.onclick=()=>custView(r.dataset.c));
+}
+addEventListener('hashchange',()=>{close();render();scrollTo(0,0)});
+(async()=>{
+  let d=null;if(window.claude&&claude.use){try{d=await claude.use('db')}catch(e){d=null}}
+  if(d){db=d;mode='db';connect();const wait=setInterval(()=>{if(ready){clearInterval(wait);render()}},100);setTimeout(()=>{if(!ready){clearInterval(wait);ready=true;render()}},10000)}
+  else{mode='demo';cfgReady=true;Object.assign(S,makeSample());render()}
+})();
+}
+</script>
+</body>
+</html>
