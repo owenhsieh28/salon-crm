@@ -13,11 +13,13 @@
    COLOUR and TYPE: 黑色櫃台側欄、白底、粉霧色區塊、桃紅重點；Noto Sans TC
    LAYOUT: 左側選單（手機改為上方橫向捲動）、右側工作區；表格在手機堆疊 */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#131011);--ink:light-dark(#1c1a1b,#f3eeef);--mut:light-dark(#6b6466,#a69ea0);
---line:light-dark(#ebe4e5,#2d2729);--soft:light-dark(#faf6f6,#1b1718);--blush:light-dark(#f9e4dd,#3a2828);
---acc:light-dark(#c2185b,#f06292);--accInk:light-dark(#ffffff,#1a0b11);--req:light-dark(#fff7d9,#352f1c);
---ok:light-dark(#1b7a4b,#5fd39a);--bad:light-dark(#b3261e,#ff8a80);--side:#161314;--sideInk:#efe8e9}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--bg:#ffffff;--ink:#1c1a1b;--mut:#6b6466;--line:#ebe4e5;--soft:#faf6f6;--blush:#f9e4dd;
+--acc:#c2185b;--accInk:#ffffff;--req:#fff7d9;--ok:#1b7a4b;--bad:#b3261e;--side:#161314;--sideInk:#efe8e9}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+--bg:#131011;--ink:#f3eeef;--mut:#a69ea0;--line:#2d2729;--soft:#1b1718;--blush:#3a2828;
+--acc:#f06292;--accInk:#1a0b11;--req:#352f1c;--ok:#5fd39a;--bad:#ff8a80}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#131011;--ink:#f3eeef;--mut:#a69ea0;--line:#2d2729;--soft:#1b1718;--blush:#3a2828;--acc:#f06292;--accInk:#1a0b11;--req:#352f1c;--ok:#5fd39a;--bad:#ff8a80}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -166,16 +168,17 @@ function logout(msg){authed=false;ss.set('salon_auth',null);close();render();if(
 function bump(){clearTimeout(idleT);if(authed)idleT=setTimeout(()=>logout('閒置超過 60 分鐘，已自動登出'),36e5)}
 ['pointerdown','keydown'].forEach(e=>addEventListener(e,bump,{passive:true}));
 const CAT={1:'洗髮',2:'剪髮',3:'燙髮',5:'造型',6:'護髮',7:'染髮',9:'美容'};
-const ICON={booking:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/>',dashboard:'<path d="M3 12l9-8 9 8M5 10v10h14V10"/>',tickets:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',customers:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',cards:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',staff:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-3 3-5 6-5s5.5 2 6 5M15 15c3 0 5 1.5 6 4"/>',services:'<path d="M6 4l12 16M18 4L6 20"/><circle cx="6" cy="4" r="2"/><circle cx="18" cy="4" r="2"/>',products:'<path d="M9 3h6v4l2 3v11H7V10l2-3z"/>',reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',setup:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
+const ICON={booking:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/>',dashboard:'<path d="M3 12l9-8 9 8M5 10v10h14V10"/>',tickets:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',customers:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',staff:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-3 3-5 6-5s5.5 2 6 5M15 15c3 0 5 1.5 6 4"/>',services:'<path d="M6 4l12 16M18 4L6 20"/><circle cx="6" cy="4" r="2"/><circle cx="18" cy="4" r="2"/>',products:'<path d="M9 3h6v4l2 3v11H7V10l2-3z"/>',reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',setup:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
 const PAGES=[['dashboard','今日概況'],['booking','預約行程'],['tickets','美髮單'],['customers','客戶資料'],['staff','員工管理'],['services','消費項目'],['products','髮品資料'],['reports','業績分析'],['setup','系統設定']];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Math.round(n||0).toLocaleString('zh-TW');
 const today=()=>iso(new Date());
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const parseD=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
 const roc=s=>{if(!s)return'';const[y,m,d]=s.split('-');return (y-1911)+'/'+m+'/'+d};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const daysAgo=s=>s?Math.floor((new Date(today())-new Date(s))/864e5):null;
+const daysAgo=s=>s?Math.round((parseD(today())-parseD(s))/864e5):null;
 const slot=t=>{const h=+(t||'12:00').split(':')[0];return h<12?'早場':h<17?'午場':'晚場'};
 const byId=(c,id)=>S[c].find(x=>x.id===id);
 const cust=id=>byId('customers',id)||{name:'（散客）'};
@@ -227,11 +230,13 @@ function makeSample(){
         appointments.push({id:'ap'+(an++),date:ds,start:String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'),minutes:mins,customerId:guest?'':P.c.id,guestName:guest?pick(fam)+pick(['小姐','先生','小姐']):'',guestPhone:guest?'09'+String(10000000+Math.floor(r()*89999999)):'',designer:des||'',assistant:asx,services:sv,source:pick(['電話','LINE','LINE','現場']),status:st,note:r()<.12?pick(['想剪短一點','上次染完有點刺激，請先測試','會帶小孩一起來','可能晚 10 分鐘到']):'',created:iso(new Date(dt-864e5*(2+Math.floor(r()*10))))});t+=mins+(r()<.5?0:30)}else t+=30}}}
   return{staff,services,products,customers,tickets,appointments};
 }
+let busy=false;
 async function loadSample(){
-  const d=makeSample();let n=0;const all=[];for(const c of Object.keys(d))for(const o of d[c])all.push([c,o]);
-  if(!db){Object.assign(S,d);render();return}
-  for(let i=0;i<all.length;i+=8){await Promise.all(all.slice(i,i+8).map(([c,o])=>{const{id,...b}=o;return db.collection(c).doc(id).set(b)}));n=Math.min(all.length,i+8);if(n%40===0)toast('匯入中 '+n+' / '+all.length)}
-  toast('示範資料已載入');
+  if(busy)return;busy=true;
+  try{const d=makeSample();let n=0;const all=[];for(const c of Object.keys(d))for(const o of d[c])all.push([c,o]);
+    if(!db){Object.assign(S,d);render();toast('示範資料已載入');return}
+    for(let i=0;i<all.length;i+=8){await Promise.all(all.slice(i,i+8).map(([c,o])=>{const{id,...b}=o;return db.collection(c).doc(id).set(b)}));n=Math.min(all.length,i+8);if(n%40===0)toast('匯入中 '+n+' / '+all.length)}
+    toast('示範資料已載入')}finally{busy=false}
 }
 
 /* ---------- 計算 ---------- */
@@ -282,7 +287,7 @@ const svcMin=v=>+v.minutes||DUR[String(v.code)[0]]||60;
 const toMin=t=>{const[h,m]=String(t||'0:0').split(':');return(+h||0)*60+(+m||0)};
 const fromMin=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 const WD='日一二三四五六';
-const wdOf=d=>new Date(d).getDay();
+const wdOf=d=>parseD(d).getDay();
 const cfgOpen=()=>toMin(S.config.open||'10:00'),cfgClose=()=>toMin(S.config.close||'21:00'),cfgStep=()=>+S.config.step||30;
 const closedDays=()=>Array.isArray(S.config.closed)?S.config.closed:[1];
 const isClosed=d=>closedDays().includes(wdOf(d));
@@ -333,7 +338,7 @@ function monthView(d){const y=+d.slice(0,4),mo=+d.slice(5,7)-1;const first=iso(n
       '<span class="mc-d">'+(+x.slice(8,10))+(off?'<small>公休</small>':'')+(ls.length?'<b>'+ls.length+'</b>':'')+'</span>'+
       (ls.length?'<span class="mc-bar"><i style="width:'+load+'%"></i></span><span class="mc-ls">'+ls.slice(0,3).map(a=>'<span class="'+(AST[a.status]||'')+'">'+esc(a.start+' '+apName(a))+'</span>').join('')+(ls.length>3?'<span class="mut">+'+(ls.length-3)+' 位</span>':'')+'</span>':'')+'</button>'}
   return sum+'<div class="card mcal"><div class="mc-h">'+['一','二','三','四','五','六','日'].map(w=>'<span>週'+w+'</span>').join('')+'</div><div class="mc-g">'+cells+'</div><p class="sub cap" style="margin:10px 0 0">數字＝預約人數、色條＝預約時數占營業時間的比例（滿檔程度）；點日期看當天時段表。</p></div>'}
-function weekStart(d){const x=new Date(d);const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return iso(x)}
+function weekStart(d){const x=parseD(d);const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return iso(x)}
 function weekTitle(d){const a=weekStart(d),b=addD(a,6);return roc(a)+' – '+roc(b)+'・預約 '+S.appointments.filter(x=>x.date>=a&&x.date<=b&&x.status!=='取消').length+' 位'}
 function weekView(d){const a=weekStart(d);const days=[0,1,2,3,4,5,6].map(i=>addD(a,i));
   return'<div class="wk scroll">'+days.map(x=>{const ls=apsOn(x).filter(p=>p.status!=='取消');return'<div class="wk-d'+(x===today()?' now':'')+(isClosed(x)?' off':'')+'"><button class="wk-h" data-day="'+x+'"><b>'+mdw(x)+'</b><span>'+(isClosed(x)?'公休':ls.length+' 位')+'</span></button>'+
@@ -363,7 +368,7 @@ function dayGrid(d,list){
 function colsModal(){const ls=S.staff.filter(x=>x.active!==false).sort((a,b)=>roleRank(a)-roleRank(b)||String(a.no).localeCompare(String(b.no)));
   modal('<h3>行程表人員</h3><p class="sub">勾選要出現在預約行程表上的人員。人員異動請到「員工管理」新增或轉入離職檔；這裡只決定誰顯示在行程表。</p><div class="pick-st">'+ls.map(x=>'<label class="chk"><input type="checkbox" value="'+esc(x.id)+'"'+(schedOn(x)?' checked':'')+'> '+esc(x.name)+' <span class="tag">'+esc(x.role)+'</span></label>').join('')+'</div><div class="acts"><a class="btn" href="#staff" data-close style="text-decoration:none">到員工管理</a><button class="btn" data-close>取消</button><button class="btn pri" id="colOk">儲存</button></div>',m=>{
     m.querySelector('#colOk').onclick=async()=>{for(const i of m.querySelectorAll('input')){const x=byId('staff',i.value);if(x&&schedOn(x)!==i.checked)await save('staff',{...x,sched:i.checked})}close();toast('行程表人員已更新')}})}
-V.booking.bind=()=>{const go=n=>{if(BK.view==='month'){const x=new Date(BK.date);BK.date=iso(new Date(x.getFullYear(),x.getMonth()+n,1))}else BK.date=addD(BK.date,BK.view==='week'?7*n:n);render()};
+V.booking.bind=()=>{const go=n=>{if(BK.view==='month'){const x=parseD(BK.date);BK.date=iso(new Date(x.getFullYear(),x.getMonth()+n,1))}else BK.date=addD(BK.date,BK.view==='week'?7*n:n);render()};
   $('#bkPrev').onclick=()=>go(-1);$('#bkNext').onclick=()=>go(1);$('#bkToday').onclick=()=>{BK.date=today();render()};$('#bkDate').onchange=e=>{if(e.target.value){BK.date=e.target.value;render()}};
   document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{BK.view=b.dataset.v;render()});
   $('#bkCan')&&($('#bkCan').onchange=e=>{BK.cancel=e.target.checked;render()});
@@ -371,7 +376,7 @@ V.booking.bind=()=>{const go=n=>{if(BK.view==='month'){const x=new Date(BK.date)
   document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{BK.date=b.dataset.day;BK.view='day';render()});$('#bkCols2')&&($('#bkCols2').onclick=colsModal);
   document.querySelectorAll('#main [data-ap]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-in]'))return;e.stopPropagation();apptModal(byId('appointments',b.dataset.ap))});
   document.querySelectorAll('[data-in]').forEach(b=>b.onclick=e=>{e.stopPropagation();checkIn(byId('appointments',b.dataset.in))});
-  document.querySelectorAll('.sc-col').forEach(col=>col.onclick=e=>{if(e.target!==col)return;const m=+col.dataset.o+Math.floor(e.offsetY/PXM/cfgStep())*cfgStep();apptModal(null,{date:BK.date,start:fromMin(m),designer:col.dataset.d})});
+  document.querySelectorAll('.sc-col').forEach(col=>col.onclick=e=>{if(e.target!==col)return;const m=+col.dataset.o+Math.floor(e.offsetY/PXM/cfgStep())*cfgStep();const st=col.dataset.d?byId('staff',col.dataset.d):null;const pre={date:BK.date,start:fromMin(m)};if(st&&st.role==='助理')pre.assistant=st.id;else pre.designer=col.dataset.d;apptModal(null,pre)});
   const w=$('#scWrap');if(w&&BK.date===today()){const n=w.querySelector('.sc-now');if(n)w.scrollTop=Math.max(0,parseFloat(n.style.top)-120)}};
 
 function apptModal(a,pre){const isNew=!a;a=a?JSON.parse(JSON.stringify(a)):{date:today(),start:fromMin(Math.max(cfgOpen(),Math.ceil(toMin(new Date().toTimeString().slice(0,5))/cfgStep())*cfgStep())),minutes:60,customerId:'',guestName:'',guestPhone:'',designer:'',services:[],assistant:'',source:'電話',status:'已預約',note:'',...(pre||{})};
@@ -442,58 +447,62 @@ V.dashboard.bind=()=>{$('#sample')&&($('#sample').onclick=loadSample);$('#newT')
   document.querySelectorAll('#main [data-ap]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-in]'))return;apptModal(byId('appointments',b.dataset.ap))});document.querySelectorAll('#main [data-in]').forEach(b=>b.onclick=e=>{e.stopPropagation();checkIn(byId('appointments',b.dataset.in))})};
 
 const TS={a:'',b:'',q:''};
+function ticketsListHtml(){const kw=TS.q.trim();const list=S.tickets.filter(t=>inRange(t,TS.a,TS.b)).filter(t=>!kw||t.no.includes(kw)||cust(t.customerId).name.includes(kw)||(cust(t.customerId).no||'').includes(kw)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  return'<p class="sub" style="margin:0 0 8px">共 '+list.length+' 張，合計 '+money(list.reduce((a,t)=>a+ticketTotal(t),0))+(list.length>300?'（僅顯示前 300 筆，完整資料請匯出 Excel）':'')+'</p>'+(list.length?'<table class="stack"><thead><tr><th>單號</th><th>日期</th><th>時段</th><th>客戶</th><th>設計師</th><th>付款</th><th class="num">金額</th></tr></thead><tbody>'+list.slice(0,300).map(t=>'<tr class="click" data-t="'+esc(t.id)+'"><td>'+esc(t.no)+'</td><td>'+roc(t.date)+' '+esc(t.time)+'</td><td>'+slot(t.time)+'</td><td>'+esc(cust(t.customerId).name)+'</td><td>'+esc(staffName(t.designer))+(t.appointed?' <span class="tag acc">指定</span>':'')+'</td><td>'+esc(t.pay)+'</td><td class="num">'+money(ticketTotal(t))+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">這段期間沒有單據</div>')}
 V.tickets=()=>{if(!TS.a){TS.a=iso(new Date(Date.now()-6*864e5));TS.b=today()}
-  const kw=TS.q.trim();const list=S.tickets.filter(t=>inRange(t,TS.a,TS.b)).filter(t=>!kw||t.no.includes(kw)||cust(t.customerId).name.includes(kw)||(cust(t.customerId).no||'').includes(kw)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
   return head('美髮單','開單、加明細、結帳','<div class="tools" style="margin:0"><button class="btn" id="xT">匯出 Excel</button><button class="btn pri" id="newT">＋ 開美髮單</button></div>')+
   '<div class="tools">'+range('tr',TS)+'<input class="grow" id="tq" placeholder="搜尋單號、客戶姓名或會員卡號" value="'+esc(TS.q)+'"></div>'+
-  '<div class="card"><p class="sub" style="margin:0 0 8px">共 '+list.length+' 張，合計 '+money(list.reduce((a,t)=>a+ticketTotal(t),0))+'</p>'+(list.length?'<table class="stack"><thead><tr><th>單號</th><th>日期</th><th>時段</th><th>客戶</th><th>設計師</th><th>付款</th><th class="num">金額</th></tr></thead><tbody>'+list.slice(0,300).map(t=>'<tr class="click" data-t="'+esc(t.id)+'"><td>'+esc(t.no)+(t.locked?' <span class="tag">已鎖定</span>':'')+'</td><td>'+roc(t.date)+' '+esc(t.time)+'</td><td>'+slot(t.time)+'</td><td>'+esc(cust(t.customerId).name)+'</td><td>'+esc(staffName(t.designer))+(t.appointed?' <span class="tag acc">指定</span>':'')+'</td><td>'+esc(t.pay)+'</td><td class="num">'+money(ticketTotal(t))+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">這段期間沒有單據</div>')+'</div>';};
-V.tickets.bind=()=>{bindRange('tr',TS,render);$('#tq').oninput=e=>{TS.q=e.target.value;render();const i=$('#tq');i.focus();i.setSelectionRange(i.value.length,i.value.length)};$('#newT').onclick=()=>ticketModal();$('#xT').onclick=()=>exportTickets()};
+  '<div class="card" id="tList">'+ticketsListHtml()+'</div>';};
+V.tickets.bind=()=>{bindRange('tr',TS,render);const upd=()=>{TS.q=$('#tq').value;const box=$('#tList');box.innerHTML=ticketsListHtml();box.querySelectorAll('[data-t]').forEach(r=>r.onclick=()=>ticketModal(byId('tickets',r.dataset.t)))};
+  $('#tq').oninput=e=>{if(!e.isComposing)upd()};$('#tq').oncompositionend=upd;$('#newT').onclick=()=>ticketModal();$('#xT').onclick=()=>exportTickets()};
 
 function nextTicketNo(d){const p=d.replace(/-/g,'');const n=S.tickets.filter(t=>t.no.startsWith(p)).map(t=>+t.no.split('-')[1]||0);return p+'-'+String(Math.max(0,...n)+1).padStart(3,'0')}
 function ticketModal(t,pre,after){
   const isNew=!t;const now=new Date();t=t?JSON.parse(JSON.stringify(t)):{...{date:today(),time:String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),customerId:'',designer:'',appointed:false,items:[],pay:'現金'},...(pre||{})};
-  const ro=false;const des=S.staff.filter(s=>s.active!==false&&s.role==='設計師'),all=S.staff.filter(s=>s.active!==false);
   const itemOpts='<option value="">選擇項目…</option><optgroup label="服務">'+S.services.slice().sort((a,b)=>a.code.localeCompare(b.code)).map(s=>'<option value="'+esc(s.code)+'">'+esc(s.code+' '+s.name)+'</option>').join('')+'</optgroup><optgroup label="髮品／店販">'+S.products.map(p=>'<option value="'+esc(p.code)+'">'+esc(p.code+' '+p.name)+'</option>').join('')+'</optgroup>';
-  const asOpts='<option value="">—</option>'+all.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');
-  const custOpts='<option value="">（散客）</option>'+S.customers.slice().sort((a,b)=>a.no.localeCompare(b.no)).map(c=>'<option value="'+esc(c.id)+'"'+(c.id===t.customerId?' selected':'')+'>'+esc(c.no+' '+c.name+' '+c.phone)+'</option>').join('');
+  const asOpts=sel=>'<option value="">—</option>'+S.staff.filter(s=>s.active!==false||s.id===sel).map(s=>'<option value="'+esc(s.id)+'"'+(s.id===sel?' selected':'')+'>'+esc(s.name)+(s.active===false?'（離職）':'')+'</option>').join('');
+  const cOpt=c=>c.no+' '+c.name+' '+c.phone;const c0=t.customerId?byId('customers',t.customerId):null;
   modal('<h3>'+(isNew?'開美髮單':'美髮單 '+esc(t.no))+'</h3><p class="sub">'+'工作日期、會員、設計師與明細'+'</p>'+
   '<form class="form" id="tf"><label class="r"><span>工作日期</span><input type="date" name="date" value="'+esc(t.date)+'"></label><label class="r"><span>消費時間</span><input type="time" name="time" value="'+esc(t.time)+'"></label>'+
-  '<label class="full"><span>會員</span><select name="customerId">'+custOpts+'</select></label>'+
+  '<label class="full"><span>會員（留空為散客；可輸入姓名、電話或卡號搜尋）</span><input name="who" list="tCustList" autocomplete="off" placeholder="留空為散客" value="'+esc(c0?cOpt(c0):'')+'"><datalist id="tCustList">'+S.customers.slice().sort((a,b)=>a.no.localeCompare(b.no)).map(c=>'<option value="'+esc(cOpt(c))+'">').join('')+'</datalist></label>'+
   '<label class="r"><span>設計師（主要服務人員）</span><select name="designer">'+staffOpts(t.designer,'選擇服務人員')+'</select></label>'+
   '<label><span>指定設計師</span><select name="appointed"><option value="1"'+(t.appointed?' selected':'')+'>指定</option><option value="0"'+(!t.appointed?' selected':'')+'>未指定</option></select></label></form>'+
-  '<h2>消費明細</h2><div class="scroll"><table class="lines"><thead><tr><th>消費項目</th><th>消費別</th><th style="width:110px">金額</th><th style="width:120px">助理／店販人</th><th></th></tr></thead><tbody id="ln"></tbody></table></div>'+(ro?'':'<button class="btn sm" id="addL" type="button">＋ 新增明細</button>')+
+  '<h2>消費明細</h2><div class="scroll"><table class="lines"><thead><tr><th>消費項目</th><th>消費別</th><th style="width:110px">金額</th><th style="width:120px">助理／店販人</th><th></th></tr></thead><tbody id="ln"></tbody></table></div><button class="btn sm" id="addL" type="button">＋ 新增明細</button>'+
   '<form class="form" id="pf"><label><span>付款方式</span><select name="pay"><option>現金</option><option>刷卡</option><option>行動支付</option></select></label></form>'+
-  '<div class="total"><span>應收合計 <span class="mut" id="slotTxt"></span></span><b id="tot">$0</b></div><div class="err"></div><div class="acts">'+(!isNew&&!ro?'<button class="btn warn" id="delT">刪除</button>':'')+(isNew?'':'<button class="btn" id="slipB">消費單</button>')+'<button class="btn" data-close>'+(ro?'關閉':'取消')+'</button>'+(ro?'':'<button class="btn pri" id="ok">儲存</button>')+'</div>',m=>{
+  '<div class="total"><span>應收合計 <span class="mut" id="slotTxt"></span></span><b id="tot">$0</b></div><div class="err"></div><div class="acts">'+(!isNew?'<button class="btn warn" id="delT">刪除</button>':'')+(isNew?'':'<button class="btn" id="slipB">消費單</button>')+'<button class="btn" data-close>取消</button><button class="btn pri" id="ok">儲存</button></div>',m=>{
     const ln=m.querySelector('#ln'),pf=m.querySelector('#pf'),tf=m.querySelector('#tf');pf.pay.value=t.pay||'現金';
-    if(ro){[...tf.elements,...pf.elements].forEach(e=>e.disabled=true)}
-    const draw=()=>{ln.innerHTML=t.items.map((it,i)=>'<tr data-i="'+i+'"><td><select data-f="code"'+(ro?' disabled':'')+'>'+itemOpts+'</select></td><td><span class="tag">'+(it.kind==='prod'?(isPre(it.code)?'預收款':'店販'):'服務')+'</span></td><td><input data-f="amount" type="number" min="0" value="'+(+it.amount||0)+'"'+(ro?' disabled':'')+'></td><td><select data-f="assistant"'+(ro?' disabled':'')+'>'+asOpts+'</select></td><td>'+(ro?'':'<button class="btn sm" type="button" data-rm>✕</button>')+'</td></tr>').join('')||'<tr><td colspan="5" class="mut">尚無明細</td></tr>';
+    const resolveC=()=>{const v=tf.who.value.trim();if(!v)return null;return S.customers.find(x=>cOpt(x)===v)||S.customers.find(x=>x.no===v||x.phone===v.replace(/\D/g,''))||false};
+    const draw=()=>{ln.innerHTML=t.items.map((it,i)=>'<tr data-i="'+i+'"><td><select data-f="code">'+itemOpts+'</select></td><td><span class="tag">'+(it.kind==='prod'?(isPre(it.code)?'預收款':'店販'):'服務')+'</span></td><td><input data-f="amount" type="number" min="0" value="'+(+it.amount||0)+'"></td><td><select data-f="assistant">'+asOpts(it.assistant||'')+'</select></td><td><button class="btn sm" type="button" data-rm>✕</button></td></tr>').join('')||'<tr><td colspan="5" class="mut">尚無明細</td></tr>';
       ln.querySelectorAll('tr[data-i]').forEach(tr=>{const it=t.items[+tr.dataset.i];tr.querySelector('[data-f=code]').value=it.code;tr.querySelector('[data-f=assistant]').value=it.assistant||''});sum()};
     const sum=()=>{m.querySelector('#tot').textContent=money(t.items.reduce((a,i)=>a+(+i.amount||0),0));m.querySelector('#slotTxt').textContent='（'+slot(tf.time.value)+'）'};
     ln.addEventListener('change',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const it=t.items[+tr.dataset.i];const f=e.target.dataset.f;
       if(f==='code'){const x=findItem(e.target.value);it.code=e.target.value;it.name=x?x.name:'';it.kind=S.products.some(p=>p.code===it.code)?'prod':'svc';it.amount=x?x.price:0;draw()}else if(f==='amount'){it.amount=+e.target.value||0;sum()}else it.assistant=e.target.value});
     ln.addEventListener('input',e=>{if(e.target.dataset.f==='amount'){t.items[+e.target.closest('tr').dataset.i].amount=+e.target.value||0;sum()}});
     ln.addEventListener('click',e=>{if(e.target.dataset.rm!==undefined){t.items.splice(+e.target.closest('tr').dataset.i,1);draw()}});
-    m.querySelector('#addL')&&(m.querySelector('#addL').onclick=()=>{t.items.push({kind:'svc',code:'',name:'',amount:0,assistant:''});draw()});
-    tf.customerId.onchange=()=>{const c=byId('customers',tf.customerId.value);if(c&&c.designer&&!tf.designer.value){tf.designer.value=c.designer;tf.appointed.value='1'}};
+    m.querySelector('#addL').onclick=()=>{t.items.push({kind:'svc',code:'',name:'',amount:0,assistant:''});draw()};
+    tf.who.oninput=()=>{const c=resolveC();if(c&&c.designer&&!tf.designer.value){tf.designer.value=c.designer;tf.appointed.value='1'}};
     tf.time.oninput=sum;draw();
     m.querySelector('#slipB')&&(m.querySelector('#slipB').onclick=()=>slip(t));
     m.querySelector('#delT')&&(m.querySelector('#delT').onclick=()=>confirmBox('刪除美髮單','確定刪除單號 '+t.no+'？刪除後會影響業績報表。',[{label:'刪除',cls:'warn',fn:()=>del('tickets',t.id)}]));
-    m.querySelector('#ok')&&(m.querySelector('#ok').onclick=async()=>{const err=m.querySelector('.err');
-      t.date=tf.date.value;t.time=tf.time.value;t.customerId=tf.customerId.value;t.designer=tf.designer.value;t.appointed=tf.appointed.value==='1';t.pay=pf.pay.value;t.slot=slot(t.time);
+    m.querySelector('#ok').onclick=async()=>{const err=m.querySelector('.err');
+      const c=resolveC();if(c===false)return err.textContent='找不到符合的會員，請從清單選取或留空為散客';
+      t.date=tf.date.value;t.time=tf.time.value;t.customerId=c?c.id:'';t.designer=tf.designer.value;t.appointed=tf.appointed.value==='1';t.pay=pf.pay.value;t.slot=slot(t.time);
       t.items=t.items.filter(i=>i.code);
       if(!t.date||!t.time)return err.textContent='請填工作日期與消費時間';if(!t.designer)return err.textContent='請選擇設計師';if(!t.items.length)return err.textContent='請至少新增一筆明細';
       if(isNew||!t.no)t.no=nextTicketNo(t.date);
-      delete t.cardNo;delete t.locked;await save('tickets',t);close();toast('已儲存 '+t.no);if(after)await after(t)});
+      await save('tickets',t);close();toast('已儲存 '+t.no);if(after)await after(t)};
   });
 }
 function slip(t){const c=cust(t.customerId);const text=S.config.shop+'  消費單\n單號：'+t.no+'\n日期：'+roc(t.date)+' '+t.time+'（'+slot(t.time)+'）\n會員：'+(c.no?c.no+' ':'')+c.name+'\n設計師：'+staffName(t.designer)+(t.appointed?'（指定）':'')+'\n----------------------------\n'+(t.items||[]).map(i=>i.code+' '+i.name+'  '+money(i.amount)+(i.assistant?'  助理:'+staffName(i.assistant):'')).join('\n')+'\n----------------------------\n合計：'+money(ticketTotal(t))+'\n付款：'+t.pay;
   modal('<h3>消費單</h3><p class="sub">客戶聯與店家留存聯內容相同</p><pre class="slip">'+esc(text)+'</pre><div class="acts"><button class="btn" id="cp">複製內容</button><button class="btn pri" data-close>關閉</button></div>',m=>m.querySelector('#cp').onclick=()=>navigator.clipboard.writeText(text).then(()=>toast('已複製'),()=>toast('無法複製')))}
 
 const CS={q:''};
-V.customers=()=>{const kw=CS.q.trim();const list=S.customers.filter(c=>!kw||c.name.includes(kw)||(c.phone||'').includes(kw)||(c.no||'').includes(kw)).sort((a,b)=>a.no.localeCompare(b.no));
-  return head('客戶資料','共 '+S.customers.length+' 位會員','<div class="tools" style="margin:0"><button class="btn" id="iC">匯入</button><button class="btn" id="xC">匯出 Excel</button><button class="btn pri" id="newC">＋ 新增客戶</button></div>')+'<div class="tools"><input class="grow" id="cq" placeholder="輸入姓名任一字、電話或會員卡號搜尋" value="'+esc(kw)+'"></div>'+
-  '<div class="card">'+(list.length?'<table class="stack"><thead><tr><th>會員卡號</th><th>姓名</th><th>行動電話</th><th>指定設計師</th><th>上次來店</th><th class="num">來店次數</th><th class="num">累計消費</th></tr></thead><tbody>'+list.map(c=>{const s=custStats(c.id);return'<tr class="click" data-c="'+esc(c.id)+'"><td>'+esc(c.no)+'</td><td>'+esc(c.name)+'</td><td>'+esc(c.phone)+'</td><td>'+esc(staffName(c.designer))+'</td><td>'+(s.last?roc(s.last)+' <span class="mut">('+daysAgo(s.last)+'天)</span>':'<span class="mut">—</span>')+'</td><td class="num">'+s.ts.length+'</td><td class="num">'+money(s.sum)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">'+(kw?'找不到符合的客戶':'還沒有客戶，按「新增客戶」開始')+'</div>')+'</div>'};
-V.customers.bind=()=>{$('#cq').oninput=e=>{CS.q=e.target.value;render();const i=$('#cq');i.focus();i.setSelectionRange(i.value.length,i.value.length)};$('#newC').onclick=()=>custForm();$('#xC').onclick=exportCustomers;$('#iC').onclick=importModal};
+function custListHtml(){const kw=CS.q.trim();const list=S.customers.filter(c=>!kw||c.name.includes(kw)||(c.phone||'').includes(kw)||(c.no||'').includes(kw)).sort((a,b)=>a.no.localeCompare(b.no));
+  return list.length?'<table class="stack"><thead><tr><th>會員卡號</th><th>姓名</th><th>行動電話</th><th>指定設計師</th><th>上次來店</th><th class="num">來店次數</th><th class="num">累計消費</th></tr></thead><tbody>'+list.map(c=>{const s=custStats(c.id);return'<tr class="click" data-c="'+esc(c.id)+'"><td>'+esc(c.no)+'</td><td>'+esc(c.name)+'</td><td>'+esc(c.phone)+'</td><td>'+esc(staffName(c.designer))+'</td><td>'+(s.last?roc(s.last)+' <span class="mut">('+daysAgo(s.last)+'天)</span>':'<span class="mut">—</span>')+'</td><td class="num">'+s.ts.length+'</td><td class="num">'+money(s.sum)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">'+(kw?'找不到符合的客戶':'還沒有客戶，按「新增客戶」開始')+'</div>'}
+V.customers=()=>head('客戶資料','共 '+S.customers.length+' 位會員','<div class="tools" style="margin:0"><button class="btn" id="iC">匯入</button><button class="btn" id="xC">匯出 Excel</button><button class="btn pri" id="newC">＋ 新增客戶</button></div>')+'<div class="tools"><input class="grow" id="cq" placeholder="輸入姓名任一字、電話或會員卡號搜尋" value="'+esc(CS.q.trim())+'"></div>'+
+  '<div class="card" id="cList">'+custListHtml()+'</div>';
+V.customers.bind=()=>{const upd=()=>{CS.q=$('#cq').value;const box=$('#cList');box.innerHTML=custListHtml();box.querySelectorAll('[data-c]').forEach(r=>r.onclick=()=>custView(r.dataset.c))};
+  $('#cq').oninput=e=>{if(!e.isComposing)upd()};$('#cq').oncompositionend=upd;$('#newC').onclick=()=>custForm();$('#xC').onclick=exportCustomers;$('#iC').onclick=importModal};
 function nextNo(list,len){const n=list.map(x=>parseInt(String(x.no).replace(/\D/g,''),10)||0);return String(Math.max(0,...n)+1).padStart(len,'0')}
 function custForm(c){const isNew=!c;c=c||{no:nextNo(S.customers,6),created:today()};
   formModal(isNew?'新增客戶':'修改客戶資料','會員卡號 6 碼、行動電話不可重複；標 * 為必填',[{k:'no',label:'會員卡號',req:1},{k:'name',label:'姓名',req:1},{k:'phone',label:'行動電話',req:1,type:'tel'},{k:'gender',label:'性別',type:'select',opts:['女','男','其他']},{k:'birthday',label:'生日',type:'date'},{k:'designer',label:'指定設計師',type:'select',opts:[['','—']].concat(S.staff.filter(s=>s.role==='設計師'&&s.active!==false).map(s=>[s.id,s.name]))},{k:'source',label:'客戶來源',type:'select',opts:['','路過','朋友介紹','Google','Instagram','LINE','其他']},{k:'email',label:'Email',type:'email'},{k:'address',label:'地址',full:1},{k:'note',label:'髮質／過敏／喜好備註',type:'textarea',full:1}],c,async o=>{
@@ -507,17 +516,18 @@ function custView(id){const c=byId('customers',id);if(!c)return;const st={a:iso(
     (()=>{const ap=S.appointments.filter(x=>x.customerId===id);const up=ap.filter(x=>x.date>=today()&&x.status==='已預約').sort((x,y)=>(x.date+x.start).localeCompare(y.date+y.start));const miss=ap.filter(x=>x.status==='未到').length;return(up.length?'<p><b>即將到來的預約：</b>'+up.map(x=>esc(mdw(x.date)+' '+x.start+' '+(staffName(x.designer)||'不指定')+(apSvc(x).length?'（'+apSvc(x).join('、')+'）':''))).join('；')+'</p>':'')+(ap.length?'<p class="mut">歷來預約 '+ap.length+' 次'+(miss?'，<b style="color:var(--bad)">未到 '+miss+' 次</b>':'，沒有爽約紀錄')+'</p>':'')})()+
     '<h2>消費記錄</h2><div class="tools">'+range('cr',st)+'</div>'+(ts.length?'<div class="scroll"><table><thead><tr><th>日期</th><th>單號</th><th>設計師</th><th>項目</th><th class="num">金額</th></tr></thead><tbody>'+ts.map(t=>'<tr><td>'+roc(t.date)+'</td><td>'+esc(t.no)+'</td><td>'+esc(staffName(t.designer))+'</td><td>'+esc((t.items||[]).map(i=>i.name).join('、'))+'</td><td class="num">'+money(ticketTotal(t))+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">這段期間沒有消費</div>')+
     '<div class="acts"><button class="btn warn" id="dC">刪除客戶</button><button class="btn" id="eC">修改資料</button><button class="btn" id="bC">幫他預約</button><button class="btn pri" id="tC">為此客戶開單</button></div>'};
-  const mount=m=>{bindRange('cr',st,()=>{m.innerHTML=body();mount(m)});m.querySelector('#eC').onclick=()=>custForm(c);m.querySelector('#bC').onclick=()=>{close();apptModal(null,{customerId:id,designer:c.designer||'',date:BK.date&&BK.date>today()?BK.date:today()})};m.querySelector('#tC').onclick=()=>{close();ticketModal();const f=$('#tf');f.customerId.value=id;f.customerId.onchange()};
+  const mount=m=>{bindRange('cr',st,()=>{m.innerHTML=body();mount(m)});m.querySelector('#eC').onclick=()=>custForm(c);m.querySelector('#bC').onclick=()=>{close();apptModal(null,{customerId:id,designer:c.designer||'',date:BK.date&&BK.date>today()?BK.date:today()})};m.querySelector('#tC').onclick=()=>{close();ticketModal(null,{customerId:id,designer:c.designer||'',appointed:!!c.designer})};
     m.querySelector('#dC').onclick=()=>{const n=S.tickets.filter(t=>t.customerId===id).length;confirmBox('刪除客戶','確定刪除 '+c.name+'？'+(n?'此客戶有 '+n+' 張消費紀錄，刪除後這些單據會顯示為散客。':''),[{label:'刪除',cls:'warn',fn:()=>del('customers',id)}])}};
   modal(body(),mount)}
 
 const SF={showOff:false};
 V.staff=()=>{const list=S.staff.filter(s=>SF.showOff?s.active===false:s.active!==false).sort((a,b)=>a.no.localeCompare(b.no));
   return head('員工管理','員工編號 6 碼（前兩碼可為英文，如 A00001）','<button class="btn pri" id="newS">＋ 新增員工</button>')+'<div class="tools"><button class="btn'+(SF.showOff?'':' pri')+'" id="sOn">在職</button><button class="btn'+(SF.showOff?' pri':'')+'" id="sOff">離職檔（'+S.staff.filter(s=>s.active===false).length+'）</button></div>'+
-  '<div class="card">'+(list.length?'<table class="stack"><thead><tr><th>員工編號</th><th>姓名</th><th>職稱</th><th>電話</th><th>到職日</th><th class="num">服務抽成</th><th>預約行程表</th><th></th></tr></thead><tbody>'+list.map(s=>'<tr><td>'+esc(s.no)+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.role)+'</td><td>'+esc(s.phone)+'</td><td>'+roc(s.hired)+'</td><td class="num">'+(+s.rate||0)+'%</td><td>'+(s.active===false?'<span class="mut">—</span>':schedOn(s)?'顯示':'<span class="mut">不顯示</span>')+'</td><td>'+(s.active===false?'<button class="btn sm" data-rs="'+esc(s.id)+'">恢復</button>':'<button class="btn sm" data-s="'+esc(s.id)+'">修改</button> <button class="btn sm warn" data-ds="'+esc(s.id)+'">刪除</button>')+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">'+(SF.showOff?'離職檔是空的':'還沒有員工')+'</div>')+'</div>'};
+  '<div class="card">'+(list.length?'<table class="stack"><thead><tr><th>員工編號</th><th>姓名</th><th>職稱</th><th>電話</th><th>到職日</th><th class="num">服務抽成</th><th>預約行程表</th><th></th></tr></thead><tbody>'+list.map(s=>'<tr><td>'+esc(s.no)+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.role)+'</td><td>'+esc(s.phone)+'</td><td>'+roc(s.hired)+'</td><td class="num">'+(+s.rate||0)+'%</td><td>'+(s.active===false?'<span class="mut">—</span>':schedOn(s)?'顯示':'<span class="mut">不顯示</span>')+'</td><td>'+(s.active===false?'<button class="btn sm" data-rs="'+esc(s.id)+'">恢復</button> <button class="btn sm warn" data-ps="'+esc(s.id)+'">永久刪除</button>':'<button class="btn sm" data-s="'+esc(s.id)+'">修改</button> <button class="btn sm warn" data-ds="'+esc(s.id)+'">刪除</button>')+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">'+(SF.showOff?'離職檔是空的':'還沒有員工')+'</div>')+'</div>'};
 V.staff.bind=()=>{$('#newS').onclick=()=>staffForm();$('#sOn').onclick=()=>{SF.showOff=false;render()};$('#sOff').onclick=()=>{SF.showOff=true;render()};
   document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>staffForm(byId('staff',b.dataset.s)));
   document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>save('staff',{...byId('staff',b.dataset.rs),active:true}).then(()=>toast('已恢復')));
+  document.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{const s=byId('staff',b.dataset.ps);confirmBox('永久刪除員工 '+s.name,'永久刪除無法復原，且歷史單據與報表將無法顯示此員工姓名。確定要永久刪除？',[{label:'永久刪除',cls:'warn',fn:()=>del('staff',s.id)}])});
   document.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{const s=byId('staff',b.dataset.ds);confirmBox('刪除員工 '+s.name,'刪除前請先確認薪資已計算並發放，否則會影響薪資計算與業績查詢。「轉入離職檔」日後可恢復；「永久刪除」無法復原。',[{label:'永久刪除',cls:'warn',fn:()=>del('staff',s.id)},{label:'轉入離職檔',cls:'pri',fn:()=>save('staff',{...s,active:false})}])})};
 function staffForm(s){const isNew=!s;s=s||{role:'設計師',rate:40,hired:today(),active:true};s={...s,sched:schedOn({...s,active:true})?'1':'0'};
   formModal(isNew?'新增員工':'修改員工','黃底欄位為必填；人員每月有異動時，在這裡新增或轉入離職檔即可',[{k:'no',label:'員工編號',req:1,ph:'A00001'},{k:'name',label:'姓名',req:1},{k:'role',label:'職稱',type:'select',opts:['設計師','助理','櫃台','店長']},{k:'phone',label:'電話',type:'tel'},{k:'hired',label:'到職日',type:'date'},{k:'rate',label:'服務抽成 %（扣材料成本後）',type:'number'},{k:'sched',label:'顯示在預約行程表',type:'select',opts:[['1','顯示'],['0','不顯示']]},{k:'note',label:'備註',full:1}],s,async o=>{
@@ -545,10 +555,10 @@ const RS={a:'',b:'',tab:'ov'};
 const CATS=['洗髮','剪髮','燙髮','造型','護髮','染髮','美容','店販','預收款'];
 const catOf=i=>i.kind==='prod'?(isPre(i.code)?'預收款':'店販'):(CAT[String(i.code)[0]]||'其他');
 const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
-const addD=(s,n)=>{const d=new Date(s);d.setDate(d.getDate()+n);return iso(d)};
-const spanD=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5)+1;
+const addD=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return iso(d)};
+const spanD=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5)+1;
 const median=a=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
-const AGE=b=>{if(!b)return'未填';const a=(new Date(today())-new Date(b))/31557600000;return a<25?'25 歲以下':a<35?'25–34 歲':a<45?'35–44 歲':a<55?'45–54 歲':'55 歲以上'};
+const AGE=b=>{if(!b)return'未填';const a=(parseD(today())-parseD(b))/31557600000;return a<25?'25 歲以下':a<35?'25–34 歲':a<45?'35–44 歲':a<55?'45–54 歲':'55 歲以上'};
 
 /* 圖表元件：數字一律直接標示，滑過有提示 */
 function hbars(rows,o={}){const mx=Math.max(1,...rows.map(r=>r.v));const f=o.fmt||money;
@@ -575,8 +585,8 @@ function custTable(b){const from=addD(b,-364),FV=firstVisits();const by={};S.tic
     const dc={};y.forEach(t=>dc[t.designer]=(dc[t.designer]||0)+1);const md=Object.entries(dc).sort((p,q)=>q[1]-p[1])[0];
     const M=y.reduce((s,t)=>s+ticketTotal(t),0),gap=gaps.length?Math.round(median(gaps)):null;
     rows.push({c,first:FV[c.id],last,R,F:y.length,M,avg:y.length?M/y.length:0,gap,next:gap?addD(last,gap):'',fav:fav[0]?fav[0][0]:'',cats:Object.keys(cat),designer:md?md[0]:''})}
-  const Ms=rows.map(r=>r.M).sort((x,y)=>x-y),p75=Ms[Math.floor(Ms.length*.75)]||0;
-  rows.forEach(r=>{r.seg=spanD(r.first,b)<=60?'新客':r.R>180?'沉睡客':r.R>90?'流失風險':(r.F>=6&&r.M>=p75)?'VIP 貴賓':r.F>=4?'忠誠常客':'一般客';r.overdue=r.gap&&r.R>r.gap*1.2&&r.R<=180});
+  const Ms=rows.filter(r=>r.M>0).map(r=>r.M).sort((x,y)=>x-y),p75=Ms[Math.floor(Ms.length*.75)]||0;
+  rows.forEach(r=>{r.seg=spanD(r.first,b)-1<=60?'新客':r.R>180?'沉睡客':r.R>90?'流失風險':(r.F>=6&&r.M>=p75)?'VIP 貴賓':r.F>=4?'忠誠常客':'一般客';r.overdue=r.gap&&r.R>r.gap*1.2&&r.R<=180});
   return{rows,p75}}
 const SEGS=[['VIP 貴賓','近 90 天有來、12 個月來店 ≥ 6 次且消費在前 25%','生日禮與優先預約、新服務先試做、專屬回饋，維持尊榮感'],
  ['忠誠常客','近 90 天有來、12 個月來店 ≥ 4 次','固定回店週期提醒、轉介紹獎勵、搭配護髮或套餐提高客單'],
@@ -590,7 +600,7 @@ V.reports=()=>{if(!RS.a){RS.a=addD(today(),-29);RS.b=today()}
   let body='';
   if(RS.tab==='ov'){
     const bk=buckets(RS.a,RS.b).map(k=>{const ts=C.ts.filter(t=>t.date>=k.a&&t.date<=k.b);return{...k,v:ts.reduce((x,t)=>x+ticketRevenue(t),0),n:ts.length}});
-    const wd=['日','一','二','三','四','五','六'].map((l,i)=>{let days=0;for(let d=RS.a;d<=RS.b;d=addD(d,1))if(new Date(d).getDay()===i)days++;const ts=C.ts.filter(t=>new Date(t.date).getDay()===i);const v=ts.reduce((x,t)=>x+ticketRevenue(t),0);return{l:'週'+l,v:days?v/days:0,s:(days?(ts.length/days).toFixed(1):0)+' 單/日',tip:'週'+l+'（共 '+days+' 天）\n平均每日 '+money(days?v/days:0)+'\n區間合計 '+money(v)+'・'+ts.length+' 單'}});
+    const wd=['日','一','二','三','四','五','六'].map((l,i)=>{let days=0;for(let d=RS.a;d<=RS.b;d=addD(d,1))if(wdOf(d)===i)days++;const ts=C.ts.filter(t=>wdOf(t.date)===i);const v=ts.reduce((x,t)=>x+ticketRevenue(t),0);return{l:'週'+l,v:days?v/days:0,s:(days?(ts.length/days).toFixed(1):0)+' 單/日',tip:'週'+l+'（共 '+days+' 天）\n平均每日 '+money(days?v/days:0)+'\n區間合計 '+money(v)+'・'+ts.length+' 單'}});
     const sl=['早場','午場','晚場'].map(k=>{const ts=C.ts.filter(t=>slot(t.time)===k);const v=ts.reduce((x,t)=>x+ticketRevenue(t),0);return{l:k,v,s:ts.length+' 單・'+pct(v,C.rev)+'%',tip:k+'（早場 12 點前、午場 12–17 點、晚場 17 點後）\n'+money(v)+'・'+ts.length+' 單'}});
     const pay={};C.ts.forEach(t=>pay[t.pay]=(pay[t.pay]||0)+ticketTotal(t));const ptot=Object.values(pay).reduce((a,b)=>a+b,0);
     body='<div class="kpis">'+kpi('店內收入',money(C.rev),C.rev,Pv.rev,{dark:1})+kpi('單數',C.n+' 張',C.n,Pv.n)+kpi('客單價',money(C.avg),C.avg,Pv.avg)+kpi('來店顧客',C.cust+' 位',C.cust,Pv.cust)+kpi('新客',C.newC+' 位',C.newC,Pv.newC)+kpi('店販收入',money(C.prod),C.prod,Pv.prod)+kpi('指定率',C.appt+'%',C.appt,Pv.appt)+kpi('散客單占比',C.walkin+'%',C.walkin,Pv.walkin,{inverse:1})+'</div>'+
@@ -693,7 +703,7 @@ V.setup.bind=()=>{$('#cfOk').onclick=async()=>{const f=$('#cf');S.config.shop=f.
     S.config.user=u;S.config.pwHash=await pwHash(u,f.p1.value);await saveConfig();ss.set('salon_auth',S.config.pwHash);ss.set('salon_last',u);toast('帳號密碼已更新')};
   $('#xAll').onclick=exportAll;$('#xJson').onclick=exportJson;$('#xTpl').onclick=exportTemplate;$('#imp').onclick=importModal;
   $('#smp').onclick=loadSample;
-  $('#clr').onclick=()=>confirmBox('清除全部資料','會刪除所有客戶、員工、項目與單據資料，無法復原。建議先匯出完整備份。',[{label:'確定清除',cls:'warn',fn:async()=>{for(const c of COLS)for(const x of S[c].slice()){if(db)await db.collection(c).doc(x.id).delete();}COLS.forEach(c=>S[c]=[]);render();toast('已清除')}}])};
+  $('#clr').onclick=()=>confirmBox('清除全部資料','會刪除所有客戶、員工、項目與單據資料，無法復原。建議先匯出完整備份。',[{label:'確定清除',cls:'warn',fn:async()=>{if(busy)return;busy=true;try{const all=[];for(const c of COLS)for(const x of S[c])all.push([c,x.id]);if(db){for(let i=0;i<all.length;i+=8){await Promise.all(all.slice(i,i+8).map(([c,id])=>db.collection(c).doc(id).delete()));const n=Math.min(all.length,i+8);if(n%40===0)toast('清除中 '+n+' / '+all.length)}}COLS.forEach(c=>S[c]=[]);render();toast('已清除')}finally{busy=false}}}])};
 
 /* ---------- 匯出／匯入 ---------- */
 const NAMES={customers:'客戶',staff:'員工',services:'消費項目',products:'髮品',tickets:'美髮單',appointments:'預約'};
@@ -733,7 +743,7 @@ function exportTickets(){const kw=TS.q.trim();const ts=ticketsIn(TS.a,TS.b).filt
 function exportCustomers(){const H=[...HEAD['客戶'],'來店次數','累計消費','上次來店'];writeBook('客戶資料_'+stamp()+'.xlsx',[['客戶',ROWS['客戶']().map(r=>{const s=custStats(r.ID);return{...r,來店次數:s.ts.length,累計消費:s.sum,上次來店:s.last||''}}),H]])}
 function exportReport(){const ts=ticketsIn(RS.a,RS.b);const P=perf(RS.a,RS.b);
   const pr=P.map(x=>({員工編號:x.s.no,員工:x.s.name,職稱:x.s.role,服務業績:x.svc,指定:x.appt,未指定:x.walk,指定率:x.tickets?Math.round(x.appt/x.tickets*100)+'%':'',店販業績:x.prod,服務抽成:Math.round(x.svcComm),店販抽成:Math.round(x.prodComm),助理獎金:x.asst,產品獎金:x.bonus,應付合計:Math.round(x.svcComm+x.prodComm+x.asst+x.bonus)}));
-  const days=[];for(let d=new Date(RS.a);iso(d)<=RS.b;d.setDate(d.getDate()+1)){const ds=iso(d),dt=ts.filter(t=>t.date===ds);days.push({日期:ds,民國:roc(ds),單數:dt.length,店內收入:dt.reduce((a,t)=>a+ticketRevenue(t),0),預收款:dt.reduce((a,t)=>a+ticketTotal(t)-ticketRevenue(t),0)})}
+  const days=[];for(let ds=RS.a;ds<=RS.b;ds=addD(ds,1)){const dt=ts.filter(t=>t.date===ds);days.push({日期:ds,民國:roc(ds),單數:dt.length,店內收入:dt.reduce((a,t)=>a+ticketRevenue(t),0),預收款:dt.reduce((a,t)=>a+ticketTotal(t)-ticketRevenue(t),0)})}
   const cat={};ts.forEach(t=>(t.items||[]).forEach(i=>{const k=i.kind==='prod'?(isPre(i.code)?'預收款':'店販'):(CAT[i.code[0]]||'其他');cat[k]=(cat[k]||0)+(+i.amount||0)}));
   const pay={};ts.forEach(t=>pay[t.pay]=(pay[t.pay]||0)+ticketTotal(t));
   const rev=ts.reduce((a,t)=>a+ticketRevenue(t),0);
@@ -760,16 +770,16 @@ function plan(src){
   const staffM=mk('staff','no'),custM=mk('customers','no'),svcM=mk('services','code'),prodM=mk('products','code'),tkM=mk('tickets','no');
   const find=(c,M,id,key)=>(id&&byId(c,id))||M.get(key);
   (T['員工']||[]).forEach((r,i)=>{const no=str(r['員工編號']).toUpperCase();if(!/^[A-Z0-9]{2}\d{4}$/.test(no)||!str(r['姓名']))return bad('staff','第 '+(i+2)+' 列 編號或姓名有誤');const old=find('staff',staffM,str(r.ID),no);const o={...(old||{id:uid(),active:true}),no,name:str(r['姓名']),role:str(r['職稱'])||'設計師',phone:str(r['電話']),hired:toISO(r['到職日']),rate:num(r['服務抽成%']),note:str(r['備註'])};if(str(r['在職']))o.active=bool(r['在職']);if(str(r['顯示在行程表']))o.sched=bool(r['顯示在行程表']);staffM.set(no,o);add('staff',o,!old)});
-  (T['消費項目']||[]).forEach((r,i)=>{const code=str(r['消費編號']).padStart(3,'0');if(!/^\d{3}$/.test(code)||'48'.includes(code[0])||!str(r['名稱']))return bad('services','第 '+(i+2)+' 列 編號（3 碼，不可 4、8 開頭）或名稱有誤');const old=find('services',svcM,str(r.ID),code);const o={...(old||{id:uid()}),code,name:str(r['名稱']),price:num(r['價格']),material:num(r['材料成本']),asstBonus:num(r['助理獎金'])};if(num(r['預設分鐘']))o.minutes=num(r['預設分鐘']);svcM.set(code,o);add('services',o,!old)});
+  (T['消費項目']||[]).forEach((r,i)=>{const raw=str(r['消費編號']);const code=raw?raw.padStart(3,'0'):'';if(!/^\d{3}$/.test(code)||'48'.includes(code[0])||!str(r['名稱']))return bad('services','第 '+(i+2)+' 列 編號（3 碼，不可 4、8 開頭）或名稱有誤');const old=find('services',svcM,str(r.ID),code);const o={...(old||{id:uid()}),code,name:str(r['名稱']),price:num(r['價格']),material:num(r['材料成本']),asstBonus:num(r['助理獎金'])};if(num(r['預設分鐘']))o.minutes=num(r['預設分鐘']);svcM.set(code,o);add('services',o,!old)});
   (T['髮品']||[]).forEach((r,i)=>{const code=str(r['產品編號']).toUpperCase();if(!/^[A-Z][A-Z0-9]{0,9}$/.test(code)||!str(r['名稱']))return bad('products','第 '+(i+2)+' 列 產品編號或名稱有誤');const old=find('products',prodM,str(r.ID),code);const o={...(old||{id:uid()}),code,name:str(r['名稱']),price:num(r['售價']),cost:num(r['進價']),bonus:num(r['獎金'])};prodM.set(code,o);add('products',o,!old)});
   const phones=new Map(S.customers.map(c=>[c.phone,c.no]));
   (T['客戶']||[]).forEach((r,i)=>{let no=str(r['會員卡號']);if(/^\d{1,6}$/.test(no))no=no.padStart(6,'0');const ph=str(r['行動電話']).replace(/\D/g,'').replace(/^9/,'09');
     if(!/^\d{6}$/.test(no)||!str(r['姓名']))return bad('customers','第 '+(i+2)+' 列 會員卡號（6 碼）或姓名有誤');if(ph&&phones.has(ph)&&phones.get(ph)!==no)return bad('customers','第 '+(i+2)+' 列 電話 '+ph+' 與會員 '+phones.get(ph)+' 重複');
     const old=find('customers',custM,str(r.ID),no);const des=staffM.get(str(r['指定設計師編號']).toUpperCase());const o={...(old||{id:uid(),created:today()}),no,name:str(r['姓名']),phone:ph,gender:str(r['性別']),birthday:toISO(r['生日']),designer:des?des.id:(old?old.designer:''),source:str(r['客戶來源']),email:str(r['Email']),address:str(r['地址']),note:str(r['備註'])};if(toISO(r['建檔日']))o.created=toISO(r['建檔日']);
     if(ph)phones.set(ph,no);custM.set(no,o);add('customers',o,!old)});
-  const items={};(T['美髮單明細']||[]).forEach((r,i)=>{const no=str(r['單號']),code=str(r['消費編號']).toUpperCase();const sv=svcM.get(code.padStart(3,'0')),pd=prodM.get(code);if(!no||!(sv||pd))return bad('tickets','明細第 '+(i+2)+' 列 消費編號 '+code+' 不存在');const as=staffM.get(str(r['助理編號']).toUpperCase());(items[no]=items[no]||[]).push({kind:pd&&!sv?'prod':'svc',code:sv?sv.code:pd.code,name:str(r['名稱'])||(sv||pd).name,amount:r['金額']===''?(sv||pd).price:num(r['金額']),assistant:as?as.id:''})});
+  const items={};(T['美髮單明細']||[]).forEach((r,i)=>{const no=str(r['單號']),code=str(r['消費編號']).toUpperCase();const sv=code?svcM.get(code.padStart(3,'0')):null,pd=code?prodM.get(code):null;if(!no||!(sv||pd))return bad('tickets','明細第 '+(i+2)+' 列 消費編號 '+code+' 不存在');const as=staffM.get(str(r['助理編號']).toUpperCase());(items[no]=items[no]||[]).push({kind:pd&&!sv?'prod':'svc',code:sv?sv.code:pd.code,name:str(r['名稱'])||(sv||pd).name,amount:r['金額']===''?(sv||pd).price:num(r['金額']),assistant:as?as.id:''})});
   (T['美髮單']||[]).forEach((r,i)=>{const date=toISO(r['工作日期']);const des=staffM.get(str(r['設計師編號']).toUpperCase());if(!date||!des)return bad('tickets','第 '+(i+2)+' 列 工作日期或設計師編號有誤');let no=str(r['單號']);const old=find('tickets',tkM,str(r.ID),no);
-   const cu=custM.get(str(r['會員卡號']).padStart(6,'0'));const its=items[no]||(old?old.items:null);if(!its||!its.length)return bad('tickets','單號 '+(no||'第 '+(i+2)+' 列')+' 沒有明細');
+   const cRaw=str(r['會員卡號']);const cu=cRaw?custM.get(cRaw.padStart(6,'0')):null;const its=items[no]||(old?old.items:null);if(!its||!its.length)return bad('tickets','單號 '+(no||'第 '+(i+2)+' 列')+' 沒有明細');
     if(!no){no=nextTicketNo(date);}const o={...(old||{id:uid()}),no,date,time:toTime(r['消費時間'])||'12:00',customerId:cu?cu.id:'',designer:des.id,appointed:bool(r['指定']),pay:str(r['付款方式'])||'現金',items:its};tkM.set(no,o);add('tickets',o,!old)});
   (T['預約']||[]).forEach((r,i)=>{const date=toISO(r['預約日期']),start=toTime(r['開始時間']);if(!date||!start)return bad('appointments','第 '+(i+2)+' 列 預約日期或開始時間有誤');const id=str(r.ID);const old=id&&byId('appointments',id);
     const cu=str(r['會員卡號'])?custM.get(str(r['會員卡號']).padStart(6,'0')):null;const des=staffM.get(str(r['設計師編號']).toUpperCase());const asx=staffM.get(str(r['助理編號']).toUpperCase());if(!cu&&!str(r['顧客姓名']))return bad('appointments','第 '+(i+2)+' 列 沒有會員卡號也沒有顧客姓名');
